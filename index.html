@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Just like food • Pattikonda Food Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .food-card {
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid #ffedd5;
+      box-shadow: 0 10px 28px -10px rgba(234, 88, 12, 0.14);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .food-card:hover {
+      box-shadow: 0 14px 34px -10px rgba(234, 88, 12, 0.2);
+    }
+    .img-zoom { object-fit: cover; transition: transform 0.35s ease; }
+    .food-card:hover .img-zoom { transform: scale(1.04); }
+  </style>
+</head>
+<body class="text-slate-900 pb-28">
+
+  <!-- ==================== TOP ATTRACTIVE HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchRole('customer')">
+        <img
+          id="brandLogoHeader"
+          src=""
+          alt="Just like food"
+          onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=150&q=65'"
+          class="w-11 h-11 rounded-2xl object-cover ring-2 ring-orange-500 shadow shrink-0"
+        />
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-black text-base sm:text-lg tracking-tight text-slate-900 truncate">Just like food</h1>
+            <span class="text-[10px] font-extrabold bg-gradient-to-r from-orange-600 to-red-500 text-white px-2 py-0.5 rounded-full">COD</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">Pattikonda • Fast Local Food Delivery</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openCustomerProfileModal()" class="text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-user-check"></i>
+          <span id="headerProfileLabel" class="max-w-[90px] truncate">My Profile</span>
+        </button>
+        <button onclick="openRoleModal()" class="text-xs font-extrabold bg-gradient-to-r from-orange-600 to-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Portals</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. CUSTOMER APP ==================== -->
+  <main id="view-customer" class="max-w-5xl mx-auto px-4 pt-4">
+    <!-- Attractive Hero Banner -->
+    <div class="relative rounded-3xl overflow-hidden shadow-xl mb-4 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 text-white">
+      <img
+        src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=75"
+        alt="Just like food"
+        loading="lazy"
+        onerror="this.style.display='none'"
+        class="w-full h-48 sm:h-60 object-cover opacity-35"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 sm:p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-white text-orange-600 px-3 py-1 rounded-full shadow">
+            <i class="fa-solid fa-fire-flame-curved"></i> Just like food
+          </span>
+          <span class="text-[11px] font-extrabold bg-amber-300 text-slate-950 px-3 py-1 rounded-full shadow">
+            Cash on Delivery
+          </span>
+        </div>
+
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black leading-snug">Hot Biryanis, Tiffins & Meals Delivered in Pattikonda</h2>
+          <p class="text-xs text-orange-100 mt-0.5">Save your profile once for one-tap ordering • Fresh & fast</p>
+          <div class="mt-3 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-orange-600 text-sm"></i>
+            <input
+              type="text"
+              id="customerSearch"
+              oninput="renderCustomerView()"
+              placeholder="Search biryani, dosa, meals, or restaurant..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm font-medium text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 shadow-lg"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELUGU CALL / WHATSAPP ORDER SUPPORT -->
+    <div class="food-card p-3.5 mb-5 bg-gradient-to-r from-orange-50 via-amber-50 to-white">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-900">
+            యాప్‌లో ఆర్డర్ చేయడం రాకపోతే డైరెక్ట్‌గా కాల్ లేదా వాట్సాప్ చేసి ఆర్డర్ చేయండి
+          </p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Direct Telugu call & WhatsApp order support • Cash on Delivery</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="directCallBtn" href="tel:9876543210" class="flex-1 sm:flex-initial justify-center bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-phone"></i>
+            <span>Call Order</span>
+          </a>
+          <a id="directWhatsappBtn" href="https://wa.me/919876543210" target="_blank" rel="noopener" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>WhatsApp Order</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROMOTIONAL BANNERS -->
+    <section class="mb-5">
+      <h3 class="text-xs font-black uppercase tracking-wider text-orange-700 mb-2">Special Offers & Promos</h3>
+      <div id="promoBannersContainer" class="flex gap-3 overflow-x-auto hide-scrollbar pb-1"></div>
+    </section>
+
+    <!-- CATEGORY PILLS + VEG FILTER -->
+    <div class="flex items-center justify-between gap-2 mb-5 overflow-x-auto hide-scrollbar">
+      <div class="flex items-center gap-2" id="categoryFilters">
+        <button onclick="setCategoryFilter('ALL')" class="cat-btn bg-orange-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow shrink-0">All</button>
+        <button onclick="setCategoryFilter('Tiffins')" class="cat-btn bg-white text-slate-700 border border-orange-200 text-xs font-bold px-4 py-2 rounded-full shrink-0">Tiffins</button>
+        <button onclick="setCategoryFilter('Biryani')" class="cat-btn bg-white text-slate-700 border border-orange-200 text-xs font-bold px-4 py-2 rounded-full shrink-0">Biryani</button>
+        <button onclick="setCategoryFilter('Meals')" class="cat-btn bg-white text-slate-700 border border-orange-200 text-xs font-bold px-4 py-2 rounded-full shrink-0">Meals</button>
+        <button onclick="setCategoryFilter('Fast Food')" class="cat-btn bg-white text-slate-700 border border-orange-200 text-xs font-bold px-4 py-2 rounded-full shrink-0">Fast Food</button>
+      </div>
+      <label class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-full cursor-pointer shrink-0">
+        <input type="checkbox" id="vegOnlyFilter" onchange="renderCustomerView()" class="accent-emerald-600" />
+        <span>Veg Only</span>
+      </label>
+    </div>
+
+    <!-- CUSTOMER LIVE ORDERS -->
+    <div id="customerActiveOrdersSection" class="mb-6 hidden">
+      <h3 class="text-sm font-black text-slate-900 mb-2.5 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span> Live Order Tracking
+      </h3>
+      <div id="customerActiveOrdersList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- RESTAURANTS & FOOD CARDS -->
+    <div id="restaurantsContainer" class="space-y-6"></div>
+
+    <!-- FOOTER -->
+    <footer class="mt-10 pt-5 border-t border-orange-200/70 text-center text-xs text-slate-500 space-y-1">
+      <p class="font-extrabold text-slate-800">Just like food • VK Tech Media Digital Marketing</p>
+      <p>Pattikonda, Kurnool District, Andhra Pradesh</p>
+      <button onclick="openPrivacyModal()" class="text-orange-600 underline font-bold pt-1">Privacy Policy & Data Safety</button>
+    </footer>
+
+    <!-- FLOATING CART BAR -->
+    <div id="floatingCartBar" class="fixed bottom-4 left-4 right-4 max-w-5xl mx-auto bg-gradient-to-r from-orange-600 to-red-500 text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between z-30 hidden">
+      <div>
+        <p class="text-[11px] text-orange-100 font-bold uppercase tracking-wide"><span id="cartCount">0</span> Items in Cart</p>
+        <p class="text-base font-black">₹<span id="cartSubtotal">0</span> <span class="text-xs font-normal text-orange-100">+ delivery</span></p>
+      </div>
+      <button onclick="openCheckoutModal()" class="bg-white text-orange-600 font-black text-sm px-4 py-2.5 rounded-xl shadow hover:bg-orange-50">
+        Checkout (COD)
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 2. RESTAURANT PARTNER PORTAL ==================== -->
+  <main id="view-restaurant" class="max-w-5xl mx-auto px-4 pt-4 hidden">
+    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-bell text-orange-600"></i>
+        <span class="text-xs font-extrabold text-slate-900">Order Buzzer:</span>
+        <span id="hotelBuzzerStatus" class="text-xs font-semibold text-slate-600">Ready</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="unlockAndTestBuzzer()" class="text-xs font-extrabold bg-orange-600 text-white px-3 py-1.5 rounded-lg">Enable Buzzer</button>
+        <button type="button" onclick="stopContinuousBuzzer()" class="text-xs font-extrabold bg-slate-900 text-white px-3 py-1.5 rounded-lg">Stop</button>
+      </div>
+    </div>
+
+    <div class="food-card p-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 pb-3 mb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase text-orange-600">Restaurant Partner Portal</span>
+          <div class="mt-1">
+            <select id="partnerHotelSelect" onchange="loadHotelSettingsToForm(); renderRestaurantPortal();" class="font-bold text-base bg-orange-50 border border-orange-200 rounded-xl px-3 py-1.5"></select>
+          </div>
+          <p id="partnerPortalMeta" class="text-[11px] text-slate-500 mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-3 bg-orange-50/70 px-4 py-2.5 rounded-2xl border border-orange-200">
+          <div>
+            <p class="text-[11px] text-slate-500 font-semibold">Shop Status</p>
+            <p id="hotelStatusText" class="text-xs font-black text-emerald-600">OPEN</p>
+          </div>
+          <button id="hotelMasterToggleBtn" onclick="toggleRestaurantOpenStatus()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-rose-600">
+            Close Shop
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-3">
+        <div class="bg-orange-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Total Orders</p>
+          <p id="hotelStatOrders" class="text-lg font-black text-orange-600">0</p>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-2xl border">
+          <p class="text-[11px] text-slate-500 font-semibold">Gross Sales</p>
+          <p id="hotelStatSales" class="text-lg font-black text-slate-900">₹0</p>
+        </div>
+        <div class="bg-emerald-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Settled Paid</p>
+          <p id="hotelStatSettled" class="text-lg font-black text-emerald-700">₹0</p>
+        </div>
+        <div class="bg-rose-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Pending Payout</p>
+          <p id="hotelStatPendingLedger" class="text-lg font-black text-rose-600">₹0</p>
+        </div>
+      </div>
+
+      <form onsubmit="requestHotelPayout(event)" class="bg-orange-50/80 p-3 rounded-2xl border border-orange-200 flex flex-col sm:flex-row gap-2">
+        <input type="number" id="payoutReqAmount" min="1" placeholder="Request Amount ₹" class="sm:w-44 px-3 py-2 text-xs font-bold border rounded-xl bg-white" />
+        <input type="text" id="payoutReqNote" placeholder="Note (e.g., UPI / Today settlement)" class="flex-1 px-3 py-2 text-xs border rounded-xl bg-white" />
+        <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shrink-0">Request Payout</button>
+      </form>
+      <div id="hotelPayoutRequestsStatus" class="mt-2 space-y-1"></div>
+    </div>
+
+    <div class="flex gap-2 mb-4 overflow-x-auto hide-scrollbar">
+      <button onclick="setHotelTab('orders')" id="htab-orders" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-600 text-white shrink-0">Orders & Day-wise History</button>
+      <button onclick="setHotelTab('menu')" id="htab-menu" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-white border border-orange-200 text-slate-700 shrink-0">+ Menu & Catalog</button>
+    </div>
+
+    <div id="hotelOrdersTab" class="space-y-4">
+      <div class="food-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-black text-slate-900">Day-wise Order History</p>
+          <p id="hotelDaySummaryText" class="text-[11px] text-slate-500">All dates</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="date" id="hotelOrderDateFilter" onchange="renderRestaurantPortal()" class="text-xs font-bold border rounded-xl px-2.5 py-1.5 bg-orange-50" />
+          <button type="button" onclick="document.getElementById('hotelOrderDateFilter').value=''; renderRestaurantPortal();" class="text-xs font-bold bg-slate-100 px-2.5 py-1.5 rounded-xl">All Days</button>
+        </div>
+      </div>
+      <div id="hotelDayBreakdownCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      <div id="hotelOrdersList" class="space-y-3"></div>
+    </div>
+
+    <div id="hotelMenuTab" class="hidden space-y-5">
+      <div class="food-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-black text-sm text-slate-900">Quick Catalog Picker</h3>
+            <p class="text-[11px] text-slate-500">Select any item to auto-fill price, photo & spicy description.</p>
+          </div>
+          <select id="quickCatalogFilter" onchange="renderQuickCatalogButtons()" class="text-xs font-bold border border-orange-200 rounded-xl px-3 py-1.5 bg-orange-50">
+            <option value="ALL">All Items</option>
+            <option value="Tiffins">Tiffins</option>
+            <option value="Biryani">Biryani</option>
+            <option value="Meals">Meals</option>
+            <option value="Fast Food">Fast Food</option>
+          </select>
+        </div>
+        <div id="quickCatalogButtons" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1"></div>
+      </div>
+
+      <form onsubmit="saveMenuItem(event)" class="food-card p-4 space-y-3">
+        <h3 class="font-bold text-sm text-slate-900"><span id="menuFormTitle">Add / Edit Food Item</span></h3>
+        <input type="hidden" id="editItemId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Item Name *</label>
+            <input type="text" id="itemName" required oninput="autoGenerateSpicyDescription()" placeholder="e.g., Chicken Dum Biryani" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Price (₹) *</label>
+              <input type="number" id="itemPrice" required min="1" placeholder="190" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Half (₹)</label>
+              <input type="number" id="itemHalfPrice" min="0" placeholder="Optional" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Category *</label>
+              <select id="itemCategory" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl bg-white">
+                <option value="Tiffins">Tiffins</option>
+                <option value="Biryani">Biryani</option>
+                <option value="Meals">Meals</option>
+                <option value="Fast Food">Fast Food</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Food Type *</label>
+            <select id="itemType" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl bg-white">
+              <option value="VEG">Pure Veg</option>
+              <option value="NON-VEG">Non-Veg</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-600">Description (Spicy Template)</label>
+              <button type="button" onclick="autoGenerateSpicyDescription(true)" class="text-[11px] font-bold text-orange-600 underline">Auto-Fill</button>
+            </div>
+            <input type="text" id="itemDesc" placeholder="Auto-filled spicy description" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl bg-orange-50/40" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Dish Image URL (Change anytime)</label>
+          <div class="flex gap-2.5 items-center mt-1">
+            <input type="url" id="itemImageUrl" oninput="previewImageUrl(this.value, 'itemImagePreview')" placeholder="Paste custom image URL" class="flex-1 px-3 py-2 text-sm border rounded-xl" />
+            <img id="itemImagePreview" src="https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=200&q=60" alt="Dish Preview" class="w-14 h-14 rounded-xl object-cover border shrink-0" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="bg-orange-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl">Save Item</button>
+          <button type="button" onclick="resetMenuForm()" class="bg-slate-100 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl">Clear</button>
+        </div>
+      </form>
+
+      <div class="food-card p-4">
+        <h3 class="font-bold text-sm text-slate-900 mb-3">Menu Items</h3>
+        <div id="hotelMenuList" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. TEAM LEADER PORTAL ==================== -->
+  <main id="view-teamleader" class="max-w-5xl mx-auto px-4 pt-4 hidden">
+    <div class="food-card p-4 mb-4 bg-orange-50/60">
+      <span class="text-[11px] font-extrabold uppercase text-orange-600">Team Leader Dispatch & Escalation</span>
+      <h2 class="text-lg font-black text-slate-900">No-Delay Order Override & Rider Dispatch</h2>
+      <p class="text-xs text-slate-600 mt-0.5">Force-accept unresponded orders, assign delivery riders, and review complete order history.</p>
+    </div>
+
+    <div class="food-card p-4 mb-4">
+      <h3 class="font-bold text-sm mb-2">Delivery Riders Status</h3>
+      <div id="tlRidersList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+    </div>
+
+    <div id="tlOrdersList" class="space-y-3"></div>
+  </main>
+
+  <!-- ==================== 4. DELIVERY BOY PORTAL ==================== -->
+  <main id="view-delivery" class="max-w-5xl mx-auto px-4 pt-4 hidden">
+    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-bell text-orange-600"></i>
+        <span class="text-xs font-extrabold text-slate-900">Rider Buzzer:</span>
+        <span id="riderBuzzerStatus" class="text-xs font-semibold text-slate-600">Ready</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="unlockAndTestBuzzer()" class="text-xs font-extrabold bg-orange-600 text-white px-3 py-1.5 rounded-lg">Enable Buzzer</button>
+        <button type="button" onclick="stopContinuousBuzzer()" class="text-xs font-extrabold bg-slate-900 text-white px-3 py-1.5 rounded-lg">Stop</button>
+      </div>
+    </div>
+
+    <div class="food-card p-4 mb-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase text-orange-600">Delivery Partner Portal</span>
+          <select id="riderSelect" onchange="renderDeliveryPortal()" class="block mt-1 font-bold text-base bg-orange-50 border border-orange-200 rounded-xl px-3 py-1.5"></select>
+        </div>
+        <button id="riderDutyBtn" onclick="toggleRiderDuty()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600">ON DUTY</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-2 border-t border-orange-100">
+        <div class="bg-orange-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Total Rides</p>
+          <p id="riderTotalRides" class="text-lg font-black text-orange-600">0</p>
+        </div>
+        <div class="bg-amber-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Duty Duration</p>
+          <p id="riderShiftDuration" class="text-base font-black text-amber-800">Offline</p>
+        </div>
+        <div class="bg-emerald-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Rider Earnings</p>
+          <p id="riderEarningsStat" class="text-lg font-black text-emerald-700">₹0</p>
+        </div>
+        <div class="bg-rose-50 p-2.5 rounded-2xl">
+          <p class="text-[11px] text-slate-500 font-semibold">Cash in Hand</p>
+          <p id="riderCashInHand" class="text-lg font-black text-rose-600">₹0</p>
+        </div>
+      </div>
+    </div>
+    <div id="riderOrdersList" class="space-y-3"></div>
+  </main>
+
+  <!-- ==================== 5. SUPER ADMIN PANEL WITH HAMBURGER MENU (☰) ==================== -->
+  <main id="view-admin" class="max-w-5xl mx-auto px-4 pt-4 hidden space-y-5">
+    <!-- Admin Header with Three-Line Hamburger Menu (☰) -->
+    <div class="relative rounded-3xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white p-5 shadow-lg">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleAdminNavDrawer()" class="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg shadow">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full font-extrabold">Just like food • Super Admin</span>
+            <h2 id="adminCurrentSectionTitle" class="text-xl font-black mt-0.5">Dashboard Overview</h2>
+          </div>
+        </div>
+        <button onclick="toggleRushMode()" id="adminRushBtn" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-white text-orange-600 shadow">
+          Rush Mode: OFF
+        </button>
+      </div>
+
+      <!-- Hamburger Dropdown Menu (Dashboard, Orders, Vendors, Delivery Partners, Total Customers, Top Orders, Settings) -->
+      <div id="adminHamburgerMenu" class="hidden mt-4 bg-white text-slate-900 rounded-2xl p-2 shadow-xl border border-orange-200 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-extrabold">
+        <button onclick="selectAdminSection('dashboard')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-chart-pie text-orange-600"></i> Dashboard</button>
+        <button onclick="selectAdminSection('orders')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-receipt text-orange-600"></i> Orders Search</button>
+        <button onclick="selectAdminSection('vendors')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-store text-orange-600"></i> Vendors</button>
+        <button onclick="selectAdminSection('riders')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-motorcycle text-orange-600"></i> Delivery Partners</button>
+        <button onclick="selectAdminSection('customers')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-users text-orange-600"></i> Total Customers</button>
+        <button onclick="selectAdminSection('toporders')" class="p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-trophy text-orange-600"></i> Top Orders</button>
+        <button onclick="selectAdminSection('settings')" class="col-span-2 p-2.5 rounded-xl hover:bg-orange-50 text-left flex items-center gap-2"><i class="fa-solid fa-gear text-orange-600"></i> Banners, Coupons, Areas & Support</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+        <div class="bg-black/20 p-3 rounded-2xl">
+          <p class="text-[11px] text-orange-100">Total Orders</p>
+          <p id="adminTotalOrders" class="text-xl font-black">0</p>
+        </div>
+        <div class="bg-black/20 p-3 rounded-2xl">
+          <p class="text-[11px] text-orange-100">Total Customers</p>
+          <p id="adminTotalCustomersCount" class="text-xl font-black text-amber-200">0</p>
+        </div>
+        <div class="bg-black/20 p-3 rounded-2xl">
+          <p class="text-[11px] text-orange-100">Cash With Riders</p>
+          <p id="adminCashWithRiders" class="text-xl font-black text-white">₹0</p>
+        </div>
+        <div class="bg-black/20 p-3 rounded-2xl">
+          <p class="text-[11px] text-orange-100">COD Collected</p>
+          <p id="adminCodCollected" class="text-xl font-black text-amber-200">₹0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN SECTION: DASHBOARD + ORDERS SEARCH + TOP ORDERS -->
+    <div id="admin-sec-dashboard" class="admin-sec space-y-5">
+      <!-- Order ID & Customer Name Search -->
+      <section class="food-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-magnifying-glass text-orange-600 mr-1.5"></i> Orders & Flow (Search by Order ID or Customer Name)</h3>
+          <span id="adminOrderCountBadge" class="text-xs font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">0 Orders</span>
+        </div>
+        <input type="text" id="adminOrderSearchInput" oninput="renderAdminPortal()" placeholder="Search Order ID (e.g. JLF1234) or Customer Name..." class="w-full px-3.5 py-2 text-xs font-semibold border border-orange-200 rounded-xl bg-orange-50/40" />
+        <div id="adminOrderDetailInspector" class="hidden p-3.5 rounded-2xl bg-orange-50 border border-orange-300 text-xs space-y-1"></div>
+        <div id="adminAllOrdersList" class="space-y-2"></div>
+      </section>
+
+      <!-- Top Orders -->
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> Top Orders (Highest Value)</h3>
+        <div id="adminTopOrdersList" class="space-y-2"></div>
+      </section>
+
+      <!-- Payout Requests & Cash Breakdown -->
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-hand-holding-dollar text-orange-600 mr-1.5"></i> Restaurant Payout Requests</h3>
+        <div id="adminPayoutRequestsList" class="space-y-2.5"></div>
+      </section>
+
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-wallet text-orange-600 mr-1.5"></i> Cash Breakdown — Who Holds How Much Cash</h3>
+        <div id="adminCashBreakdownList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ADMIN SECTION: VENDORS -->
+    <div id="admin-sec-vendors" class="admin-sec space-y-4">
+      <section class="food-card p-4 space-y-4">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-store text-orange-600 mr-1.5"></i> Vendors / Restaurant Partners</h3>
+        <form onsubmit="adminAddHotel(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-orange-50/70 p-3 rounded-2xl border border-orange-100">
+          <input type="text" id="newHotelName" required placeholder="Restaurant Name *" class="sm:col-span-2 px-3 py-2 text-xs border rounded-xl bg-white" />
+          <input type="text" id="newHotelArea" required placeholder="Area (Old Peta) *" class="px-3 py-2 text-xs border rounded-xl bg-white" />
+          <input type="number" id="newHotelComm" required value="15" min="0" max="50" placeholder="Comm %" class="px-3 py-2 text-xs border rounded-xl bg-white" />
+          <button type="submit" class="bg-orange-600 text-white font-extrabold text-xs py-2 px-3 rounded-xl">+ Add Vendor</button>
+          <input type="text" id="newHotelPass" placeholder="Portal Pass/PIN (default 1234)" class="sm:col-span-2 px-3 py-2 text-xs border rounded-xl bg-white" />
+          <input type="url" id="newHotelImage" placeholder="Cover Image URL (optional)" class="sm:col-span-3 px-3 py-2 text-xs border rounded-xl bg-white" />
+        </form>
+        <div id="adminHotelOrdersDrawer" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"></div>
+        <div id="adminHotelsList" class="space-y-3"></div>
+      </section>
+    </div>
+
+    <!-- ADMIN SECTION: DELIVERY PARTNERS -->
+    <div id="admin-sec-riders" class="admin-sec space-y-4">
+      <section class="food-card p-4 space-y-4">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-motorcycle text-orange-600 mr-1.5"></i> Delivery Partners Control</h3>
+        <form onsubmit="adminAddRider(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-orange-50/70 p-3 rounded-2xl border border-orange-100">
+          <input type="text" id="newRiderName" required placeholder="Rider Name *" class="px-3 py-2 text-xs border rounded-xl bg-white" />
+          <input type="tel" id="newRiderPhone" required pattern="[0-9]{10}" placeholder="10-Digit Phone *" class="px-3 py-2 text-xs border rounded-xl bg-white" />
+          <input type="text" id="newRiderArea" placeholder="Zone (e.g., Bus Stand)" class="px-3 py-2 text-xs border rounded-xl bg-white" />
+          <button type="submit" class="bg-emerald-600 text-white font-extrabold text-xs py-2 px-3 rounded-xl">+ Add Rider</button>
+        </form>
+        <div id="adminRidersList" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ADMIN SECTION: TOTAL CUSTOMERS & ORDER HISTORY -->
+    <div id="admin-sec-customers" class="admin-sec space-y-4">
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm text-slate-900"><i class="fa-solid fa-users text-orange-600 mr-1.5"></i> Total Registered Customers & Order History</h3>
+        <div id="adminCustomerHistoryDrawer" class="hidden p-3.5 rounded-2xl bg-orange-50 border border-orange-300 text-xs space-y-1.5"></div>
+        <div id="adminCustomersList" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ADMIN SECTION: SETTINGS, COUPONS, BANNERS & AREAS -->
+    <div id="admin-sec-settings" class="admin-sec space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section class="food-card p-4 space-y-3">
+          <h3 class="font-black text-sm text-slate-900">Promo Coupons</h3>
+          <form onsubmit="adminAddCoupon(event)" class="grid grid-cols-3 gap-2">
+            <input type="text" id="couponCode" required placeholder="CODE" class="px-3 py-2 text-xs border rounded-xl uppercase" />
+            <input type="number" id="couponOff" required min="5" placeholder="Off ₹" class="px-3 py-2 text-xs border rounded-xl" />
+            <button type="submit" class="bg-orange-600 text-white font-extrabold text-xs rounded-xl">Add</button>
+          </form>
+          <div id="adminCouponsList" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <section class="food-card p-4 space-y-3">
+          <h3 class="font-black text-sm text-slate-900">Logo & Direct Order Call/WhatsApp</h3>
+          <form onsubmit="adminSaveBrandContact(event)" class="space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="tel" id="adminSupportPhone" required pattern="[0-9]{10}" placeholder="10-Digit Order Phone" class="px-3 py-2 text-xs border rounded-xl" />
+              <input type="url" id="adminLogoUrl" oninput="previewImageUrl(this.value, 'adminLogoPreview')" placeholder="Logo Image URL" class="px-3 py-2 text-xs border rounded-xl" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <img id="adminLogoPreview" src="" alt="Logo" class="w-11 h-11 rounded-xl object-cover border" />
+              <button type="submit" class="bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-xl">Save Settings</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section class="food-card p-4 space-y-3">
+          <h3 class="font-black text-sm text-slate-900">Promotional Banners (Via Image Link)</h3>
+          <form onsubmit="adminAddBanner(event)" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="bannerTitle" required placeholder="Offer Title" class="px-3 py-2 text-xs border rounded-xl" />
+              <input type="text" id="bannerBadge" required placeholder="Badge" class="px-3 py-2 text-xs border rounded-xl" />
+            </div>
+            <div class="flex gap-2 items-center">
+              <input type="url" id="bannerImageUrl" required oninput="previewImageUrl(this.value, 'bannerPreview')" placeholder="Banner Image URL" class="flex-1 px-3 py-2 text-xs border rounded-xl" />
+              <img id="bannerPreview" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=200&q=60" alt="Banner" class="w-16 h-10 rounded-lg object-cover border shrink-0" />
+            </div>
+            <button type="submit" class="w-full bg-orange-600 text-white font-bold text-xs py-2 rounded-xl">+ Add Banner</button>
+          </form>
+          <div id="adminBannersList" class="space-y-2"></div>
+        </section>
+
+        <section class="food-card p-4 space-y-3">
+          <h3 class="font-black text-sm text-slate-900">Pattikonda Areas & Charges</h3>
+          <form onsubmit="adminAddArea(event)" class="grid grid-cols-3 gap-2">
+            <input type="text" id="newAreaName" required placeholder="Area / Colony" class="col-span-2 px-3 py-2 text-xs border rounded-xl" />
+            <input type="number" id="newAreaFee" required value="20" min="0" placeholder="Fee ₹" class="px-3 py-2 text-xs border rounded-xl" />
+            <button type="submit" class="col-span-3 bg-orange-600 text-white font-bold text-xs py-2 rounded-xl">Save Area Charge</button>
+          </form>
+          <div id="adminAreasList" class="flex flex-wrap gap-1.5"></div>
+          <div class="pt-3 border-t flex justify-end">
+            <button onclick="resetDemoData()" class="text-xs text-rose-600 font-bold underline">Reset All Demo Data</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== CUSTOMER PROFILE MODAL (AUTO-SAVE & AUTO-FETCH) ==================== -->
+  <div id="customerProfileModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-black text-base text-slate-900">My Profile (Auto-Fill for Orders)</h3>
+        <button onclick="closeCustomerProfileModal()" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Save once — next time you checkout, your name, phone, area & landmark auto-fill.</p>
+      <form onsubmit="saveCustomerProfile(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-700">Name *</label>
+          <input type="text" id="profName" required placeholder="Your full name" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Mobile Number *</label>
+          <input type="tel" id="profPhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Pattikonda Area *</label>
+          <select id="profArea" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl bg-white"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">House No. & Landmark *</label>
+          <input type="text" id="profLandmark" required placeholder="e.g., H.No 10-96, Old Peta, Near Temple" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <button type="submit" class="w-full bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 class="font-black text-base">Checkout • Cash on Delivery</h3>
+        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="checkoutItemsList" class="space-y-2 mb-3 text-sm"></div>
+      <div class="mb-3">
+        <select id="checkoutCouponSelect" onchange="updateCheckoutBill()" class="w-full px-3 py-2 text-xs font-bold border rounded-xl bg-orange-50">
+          <option value="0">-- Select Coupon (Optional) --</option>
+        </select>
+      </div>
+      <form onsubmit="placeOrder(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-700">Full Name *</label>
+          <input type="text" id="custName" required placeholder="Enter your name" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Mobile Number *</label>
+          <input type="tel" id="custPhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Pattikonda Area *</label>
+          <select id="custArea" onchange="updateCheckoutBill()" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl bg-white"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">House No. & Landmark *</label>
+          <input type="text" id="custLandmark" required placeholder="e.g., H.No 10-96, Old Peta, Near Temple" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Cooking / Delivery Instructions (Optional)</label>
+          <input type="text" id="custNote" placeholder="e.g., Less spicy, call on arrival" class="w-full mt-1 px-3 py-2 text-sm border rounded-xl" />
+        </div>
+        <div class="bg-orange-50/70 p-3 rounded-2xl space-y-1 text-xs border border-orange-100">
+          <div class="flex justify-between"><span>Item Total</span><span>₹<span id="billItemTotal">0</span></span></div>
+          <div class="flex justify-between"><span>Delivery Fee</span><span>₹<span id="billDeliveryFee">0</span></span></div>
+          <div class="flex justify-between text-emerald-700 font-bold"><span>Coupon Discount</span><span>- ₹<span id="billDiscount">0</span></span></div>
+          <div class="flex justify-between font-black text-sm text-slate-900 border-t pt-1.5 mt-1.5">
+            <span>To Pay (COD)</span><span>₹<span id="billGrandTotal">0</span></span>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-black py-3 rounded-2xl shadow-lg">
+          Place COD Order • ₹<span id="btnPayAmount">0</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PORTAL SWITCHER MODAL ==================== -->
+  <div id="roleModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-2.5">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-black text-base">Just like food • Portals</h3>
+        <button onclick="closeRoleModal()" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <button onclick="switchRole('customer')" class="w-full text-left p-3 rounded-2xl border hover:border-orange-500 flex items-center gap-3">
+        <i class="fa-solid fa-burger text-orange-600 text-lg w-6"></i>
+        <div><p class="font-bold text-sm">Customer App</p><p class="text-[11px] text-slate-500">Order food, profile auto-fill, call/WhatsApp & COD</p></div>
+      </button>
+      <button onclick="switchRole('restaurant')" class="w-full text-left p-3 rounded-2xl border hover:border-orange-500 flex items-center gap-3">
+        <i class="fa-solid fa-store text-orange-600 text-lg w-6"></i>
+        <div><p class="font-bold text-sm">Restaurant Partner Portal</p><p class="text-[11px] text-slate-500">Accept/Reject, day-wise history, payout request & menu</p></div>
+      </button>
+      <button onclick="switchRole('teamleader')" class="w-full text-left p-3 rounded-2xl border hover:border-orange-500 flex items-center gap-3">
+        <i class="fa-solid fa-headset text-orange-600 text-lg w-6"></i>
+        <div><p class="font-bold text-sm">Team Leader / Escalation</p><p class="text-[11px] text-slate-500">No-delay order override, rider assign & full history</p></div>
+      </button>
+      <button onclick="switchRole('delivery')" class="w-full text-left p-3 rounded-2xl border hover:border-orange-500 flex items-center gap-3">
+        <i class="fa-solid fa-motorcycle text-orange-600 text-lg w-6"></i>
+        <div><p class="font-bold text-sm">Delivery Boy Portal</p><p class="text-[11px] text-slate-500">Buzzer alert, rides count, duty timer & COD cash</p></div>
+      </button>
+      <button onclick="switchRole('admin')" class="w-full text-left p-3 rounded-2xl border hover:border-orange-500 flex items-center gap-3">
+        <i class="fa-solid fa-crown text-orange-600 text-lg w-6"></i>
+        <div><p class="font-bold text-sm">Super Admin Panel</p><p class="text-[11px] text-slate-500">☰ Menu, Order ID/Name search, customers, top orders & cash</p></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PRIVACY POLICY MODAL ==================== -->
+  <div id="privacyModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto text-xs text-slate-600">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-black text-sm text-slate-900">Privacy Policy • Just like food</h3>
+        <button onclick="closePrivacyModal()" class="text-slate-400 text-base"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p>Operated by <b>VK Tech Media Digital Marketing</b> in Pattikonda, Kurnool District, Andhra Pradesh.</p>
+      <p>We collect customer name, phone number, Pattikonda area, landmark, and optional notes strictly to deliver Cash on Delivery food orders.</p>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_FOOD_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=65";
+    const FALLBACK_HOTEL_IMG = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=65";
+    const FALLBACK_LOGO_IMG = "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=150&q=65";
+
+    const QUICK_CATALOG = [
+      { name: "Idli (2 pcs)", price: 40, halfPrice: 0, category: "Tiffins", type: "VEG", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=300&q=65" },
+      { name: "Idli Vada Combo", price: 55, halfPrice: 0, category: "Tiffins", type: "VEG", image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=300&q=65" },
+      { name: "Masala Dosa", price: 65, halfPrice: 0, category: "Tiffins", type: "VEG", image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=300&q=65" },
+      { name: "Ghee Karam Dosa", price: 80, halfPrice: 0, category: "Tiffins", type: "VEG", image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=300&q=65" },
+      { name: "Chicken Dum Biryani", price: 190, halfPrice: 120, category: "Biryani", type: "NON-VEG", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=65" },
+      { name: "Paneer Biryani", price: 170, halfPrice: 110, category: "Biryani", type: "VEG", image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=300&q=65" },
+      { name: "South Indian Full Meals", price: 110, halfPrice: 0, category: "Meals", type: "VEG", image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=65" },
+      { name: "Chilli Chicken", price: 160, halfPrice: 0, category: "Fast Food", type: "NON-VEG", image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=300&q=65" }
+    ];
+
+    function getTodayDateKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    const DEFAULT_DATA = {
+      brand: {
+        name: "Just like food",
+        supportPhone: "9876543210",
+        logoUrl: "",
+        rushMode: false,
+        riderPayoutPerOrder: 25
+      },
+      activeCustomerProfile: null, // { name, phone, area, landmark }
+      customers: [], // Registered customers list
+      coupons: [
+        { code: "FIRST20", discount: 20 },
+        { code: "PATTIKONDA15", discount: 15 }
+      ],
+      banners: [
+        {
+          id: "b1",
+          title: "Hot Biryani & Family Packs Delivered Fast",
+          badge: "COD OFFER",
+          image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=70"
+        },
+        {
+          id: "b2",
+          title: "Morning Tiffins & South Indian Meals",
+          badge: "FRESH DAILY",
+          image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=700&q=70"
+        }
+      ],
+      areas: [
+        { name: "Old Peta", fee: 15 },
+        { name: "New Peta", fee: 15 },
+        { name: "Bus Stand Area", fee: 15 },
+        { name: "Kurnool Road", fee: 20 },
+        { name: "Alur Road", fee: 20 },
+        { name: "Guntakal Road", fee: 25 },
+        { name: "Railway Station Road", fee: 30 }
+      ],
+      hotels: [
+        {
+          id: "h1",
+          name: "Royal Bawarchi Family Restaurant",
+          area: "Bus Stand Area, Pattikonda",
+          portalPass: "1234",
+          settledAmount: 0,
+          coverImage: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=70",
+          isOpen: true,
+          commissionPct: 15,
+          menu: [
+            {
+              id: "m1",
+              name: "Chicken Dum Biryani",
+              price: 190,
+              halfPrice: 120,
+              category: "Biryani",
+              type: "NON-VEG",
+              desc: "Royal Bawarchi Family Restaurant spicy & fresh Chicken Dum Biryani prepared hot for you",
+              image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=65",
+              inStock: true
+            }
+          ]
+        },
+        {
+          id: "h2",
+          name: "Sri Raghavendra Udipi Tiffins",
+          area: "Old Peta, Pattikonda",
+          portalPass: "1234",
+          settledAmount: 0,
+          coverImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=70",
+          isOpen: true,
+          commissionPct: 12,
+          menu: [
+            {
+              id: "m2",
+              name: "Masala Dosa",
+              price: 65,
+              halfPrice: 0,
+              category: "Tiffins",
+              type: "VEG",
+              desc: "Sri Raghavendra Udipi Tiffins spicy & fresh Masala Dosa prepared hot for you",
+              image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=300&q=65",
+              inStock: true
+            }
+          ]
+        }
+      ],
+      riders: [
+        { id: "r1", name: "Raju", phone: "9876543210", zone: "Old Peta & Bus Stand", isOnline: true, dutyStartedAt: Date.now() - 45 * 60000, cashSettled: 0 },
+        { id: "r2", name: "Shiva", phone: "9876543211", zone: "Kurnool & Alur Road", isOnline: true, dutyStartedAt: Date.now() - 90 * 60000, cashSettled: 0 },
+        { id: "r3", name: "Uday", phone: "9876543212", zone: "New Peta & Station Rd", isOnline: false, dutyStartedAt: null, cashSettled: 0 }
+      ],
+      orders: [],
+      payoutRequests: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("just_like_food_v8")) || structuredClone(DEFAULT_DATA);
+    if (!state.customers) state.customers = [];
+    if (!state.payoutRequests) state.payoutRequests = [];
+
+    let cart = [];
+    let selectedCategory = "ALL";
+    let currentRole = "customer";
+    let inspectedOrderId = null;
+    let inspectedHotelId = null;
+    let inspectedCustomerPhone = null;
+
+    // ==================== BUZZER ====================
+    let audioCtx = null;
+    let buzzerInterval = null;
+    let alertedHotelOrderIds = new Set();
+    let alertedRiderOrderIds = new Set();
+
+    function unlockAndTestBuzzer() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+        playSingleBuzzerBeep();
+        updateBuzzerStatusText("Buzzer Enabled");
+      } catch (_) {}
+    }
+
+    function playSingleBuzzerBeep() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.45);
+    }
+
+    function startContinuousBuzzer() {
+      stopContinuousBuzzer();
+      playSingleBuzzerBeep();
+      updateBuzzerStatusText("RINGING! New Order");
+      buzzerInterval = setInterval(playSingleBuzzerBeep, 1400);
+    }
+
+    function stopContinuousBuzzer() {
+      if (buzzerInterval) { clearInterval(buzzerInterval); buzzerInterval = null; }
+      updateBuzzerStatusText("Stopped");
+    }
+
+    function updateBuzzerStatusText(msg) {
+      const hEl = document.getElementById("hotelBuzzerStatus");
+      const rEl = document.getElementById("riderBuzzerStatus");
+      if (hEl) hEl.textContent = msg;
+      if (rEl) rEl.textContent = msg;
+    }
+
+    function sendStaffNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+    }
+
+    function checkHotelNewOrderBuzzer(hotelOrders) {
+      const newPending = hotelOrders.filter(o => o.status === "PLACED" && !alertedHotelOrderIds.has(o.id));
+      if (newPending.length > 0) {
+        newPending.forEach(o => alertedHotelOrderIds.add(o.id));
+        startContinuousBuzzer();
+        sendStaffNotification("Just like food • New Order!", `Order ${newPending[0].id} received.`);
+      }
+      if (!hotelOrders.some(o => o.status === "PLACED")) stopContinuousBuzzer();
+    }
+
+    function checkRiderNewAssignmentBuzzer(riderId, riderOrders) {
+      const newAssigned = riderOrders.filter(
+        o => o.riderId === riderId && o.status !== "DELIVERED" && o.status !== "REJECTED" && !alertedRiderOrderIds.has(o.id)
+      );
+      if (newAssigned.length > 0) {
+        newAssigned.forEach(o => alertedRiderOrderIds.add(o.id));
+        startContinuousBuzzer();
+        sendStaffNotification("Just like food • New Ride!", `Order ${newAssigned[0].id} assigned.`);
+      }
+    }
+
+    // ==================== QUICK CATALOG & SPICY DESC ====================
+    function autoGenerateSpicyDescription(force = false) {
+      const hotel = state.hotels.find(h => h.id === document.getElementById("partnerHotelSelect")?.value);
+      const itemName = document.getElementById("itemName")?.value.trim();
+      const descInput = document.getElementById("itemDesc");
+      if (!descInput) return;
+      if (force || !descInput.value.trim()) {
+        const hName = hotel ? hotel.name : "Just like food";
+        descInput.value = itemName
+          ? `${hName} spicy & fresh ${itemName} prepared hot for you`
+          : `${hName} spicy & fresh specialty prepared hot for you`;
+      }
+    }
+
+    function renderQuickCatalogButtons() {
+      const filterVal = document.getElementById("quickCatalogFilter").value;
+      const box = document.getElementById("quickCatalogButtons");
+      const items = QUICK_CATALOG.filter(i => filterVal === "ALL" || i.category === filterVal);
+      box.innerHTML = items.map(item => `
+        <button type="button" onclick="pickCatalogItem('${item.name.replaceAll("'", "\\'")}')" class="text-xs font-bold bg-orange-50 hover:bg-orange-600 hover:text-white text-slate-800 border border-orange-200 px-3 py-1.5 rounded-xl transition">
+          + ${item.name} (₹${item.price})
+        </button>
+      `).join("");
+    }
+
+    function pickCatalogItem(itemName) {
+      const catItem = QUICK_CATALOG.find(i => i.name === itemName);
+      if (!catItem) return;
+      document.getElementById("editItemId").value = "";
+      document.getElementById("menuFormTitle").textContent = `Add Item: ${catItem.name}`;
+      document.getElementById("itemName").value = catItem.name;
+      document.getElementById("itemPrice").value = catItem.price;
+      document.getElementById("itemHalfPrice").value = catItem.halfPrice || "";
+      document.getElementById("itemCategory").value = catItem.category;
+      document.getElementById("itemType").value = catItem.type;
+      document.getElementById("itemImageUrl").value = catItem.image;
+      document.getElementById("itemImagePreview").src = catItem.image;
+      autoGenerateSpicyDescription(true);
+    }
+
+    // ==================== CUSTOMER PROFILE AUTO-SAVE & AUTO-FETCH ====================
+    function openCustomerProfileModal() {
+      const areaSel = document.getElementById("profArea");
+      areaSel.innerHTML = state.areas.map(a => `<option value="${a.name}">${a.name}</option>`).join("");
+      const p = state.activeCustomerProfile;
+      if (p) {
+        document.getElementById("profName").value = p.name || "";
+        document.getElementById("profPhone").value = p.phone || "";
+        if (p.area) areaSel.value = p.area;
+        document.getElementById("profLandmark").value = p.landmark || "";
+      }
+      document.getElementById("customerProfileModal").classList.remove("hidden");
+    }
+
+    function closeCustomerProfileModal() {
+      document.getElementById("customerProfileModal").classList.add("hidden");
+    }
+
+    function upsertCustomerRecord(profile) {
+      const idx = state.customers.findIndex(c => c.phone === profile.phone);
+      if (idx >= 0) {
+        state.customers[idx] = { ...state.customers[idx], ...profile };
+      } else {
+        state.customers.unshift({ ...profile, joinedAt: getTodayDateKey() });
+      }
+    }
+
+    function saveCustomerProfile(e) {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById("profName").value.trim(),
+        phone: document.getElementById("profPhone").value.trim(),
+        area: document.getElementById("profArea").value,
+        landmark: document.getElementById("profLandmark").value.trim()
+      };
+      state.activeCustomerProfile = profile;
+      upsertCustomerRecord(profile);
+      saveState();
+      applyCustomerProfileHeader();
+      closeCustomerProfileModal();
+      alert("Profile saved! Your details will auto-fill during checkout.");
+    }
+
+    function applyCustomerProfileHeader() {
+      const lbl = document.getElementById("headerProfileLabel");
+      if (lbl) {
+        lbl.textContent = state.activeCustomerProfile?.name ? state.activeCustomerProfile.name : "My Profile";
+      }
+    }
+
+    // ==================== STATE & HELPERS ====================
+    function saveState() {
+      localStorage.setItem("just_like_food_v8", JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      if (confirm("Reset all demo data?")) {
+        state = structuredClone(DEFAULT_DATA);
+        cart = [];
+        inspectedOrderId = null;
+        inspectedHotelId = null;
+        inspectedCustomerPhone = null;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function previewImageUrl(url, imgId) {
+      const el = document.getElementById(imgId);
+      if (el && url && url.trim().startsWith("http")) el.src = url.trim();
+    }
+
+    function formatShiftDuration(rider) {
+      if (!rider || !rider.isOnline || !rider.dutyStartedAt) return "Offline";
+      const mins = Math.max(1, Math.floor((Date.now() - rider.dutyStartedAt) / 60000));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function applyBrandAndContact() {
+      document.getElementById("brandLogoHeader").src = state.brand.logoUrl || FALLBACK_LOGO_IMG;
+      applyCustomerProfileHeader();
+      const phone = state.brand.supportPhone || "9876543210";
+      document.getElementById("directCallBtn").href = `tel:${phone}`;
+      const waText = encodeURIComponent("Namaskaram Just like food, naku food order cheyali.");
+      document.getElementById("directWhatsappBtn").href = `https://wa.me/91${phone}?text=${waText}`;
+    }
+
+    function openRoleModal() { document.getElementById("roleModal").classList.remove("hidden"); }
+    function closeRoleModal() { document.getElementById("roleModal").classList.add("hidden"); }
+    function openPrivacyModal() { document.getElementById("privacyModal").classList.remove("hidden"); }
+    function closePrivacyModal() { document.getElementById("privacyModal").classList.add("hidden"); }
+
+    function switchRole(role, preselectHotelId = null) {
+      currentRole = role;
+      closeRoleModal();
+      ["customer", "restaurant", "teamleader", "delivery", "admin"].forEach(r => {
+        document.getElementById(`view-${r}`).classList.add("hidden");
+      });
+      document.getElementById(`view-${role}`).classList.remove("hidden");
+      const labels = {
+        customer: "Customer",
+        restaurant: "Restaurant Partner",
+        teamleader: "Team Leader",
+        delivery: "Delivery Boy",
+        admin: "Super Admin"
+      };
+      document.getElementById("activeRoleBadge").textContent = labels[role];
+      if (role === "restaurant") {
+        if (preselectHotelId) {
+          document.getElementById("partnerHotelSelect").value = preselectHotelId;
+          setHotelTab("menu");
+        }
+        loadHotelSettingsToForm();
+        renderQuickCatalogButtons();
+      }
+      if (role === "admin") {
+        selectAdminSection("dashboard", false);
+      }
+      renderAll();
+    }
+
+    // ==================== ADMIN HAMBURGER NAVIGATION ====================
+    function toggleAdminNavDrawer() {
+      document.getElementById("adminHamburgerMenu").classList.toggle("hidden");
+    }
+
+    function selectAdminSection(secKey, closeDrawer = true) {
+      const titles = {
+        dashboard: "Dashboard Overview",
+        orders: "Orders & Order ID Search",
+        vendors: "Vendors / Restaurant Partners",
+        riders: "Delivery Partners Control",
+        customers: "Total Customers & History",
+        toporders: "Top Orders & Analytics",
+        settings: "Banners, Coupons, Areas & Support"
+      };
+      document.getElementById("adminCurrentSectionTitle").textContent = titles[secKey] || "Dashboard Overview";
+
+      // Show relevant blocks based on section selection (or show all main on dashboard)
+      const allSecs = document.querySelectorAll(".admin-sec");
+      if (secKey === "dashboard") {
+        allSecs.forEach(s => s.classList.remove("hidden"));
+      } else {
+        allSecs.forEach(s => s.classList.add("hidden"));
+        if (secKey === "orders" || secKey === "toporders") {
+          document.getElementById("admin-sec-dashboard").classList.remove("hidden");
+        } else {
+          const target = document.getElementById(`admin-sec-${secKey}`);
+          if (target) target.classList.remove("hidden");
+        }
+      }
+      if (closeDrawer) document.getElementById("adminHamburgerMenu").classList.add("hidden");
+    }
+
+    // ==================== CUSTOMER VIEW ====================
+    function setCategoryFilter(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.className = "cat-btn bg-white text-slate-700 border border-orange-200 text-xs font-bold px-4 py-2 rounded-full shrink-0";
+        if (btn.textContent === cat || (cat === "ALL" && btn.textContent === "All")) {
+          btn.className = "cat-btn bg-orange-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow shrink-0";
+        }
+      });
+      renderCustomerView();
+    }
+
+    function renderPromoBanners() {
+      const box = document.getElementById("promoBannersContainer");
+      box.innerHTML = state.banners.map(b => `
+        <div class="relative min-w-[265px] sm:min-w-[320px] h-32 rounded-2xl overflow-hidden shadow border border-orange-200 bg-slate-900 shrink-0">
+          <img src="${b.image}" alt="${b.title}" loading="lazy" onerror="this.src='${FALLBACK_HOTEL_IMG}'" class="w-full h-full object-cover opacity-65" />
+          <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent p-3.5 flex flex-col justify-between text-white">
+            <span class="self-start text-[10px] font-black bg-orange-600 px-2.5 py-0.5 rounded-full">${b.badge}</span>
+            <h4 class="font-extrabold text-sm leading-snug line-clamp-2">${b.title}</h4>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCustomerView() {
+      applyBrandAndContact();
+      renderPromoBanners();
+      const search = document.getElementById("customerSearch").value.toLowerCase();
+      const vegOnly = document.getElementById("vegOnlyFilter").checked;
+      const container = document.getElementById("restaurantsContainer");
+      container.innerHTML = "";
+
+      state.hotels.forEach(hotel => {
+        const filteredMenu = (hotel.menu || []).filter(item => {
+          const matchesCat = selectedCategory === "ALL" || item.category === selectedCategory;
+          const matchesVeg = !vegOnly || item.type === "VEG";
+          const matchesSearch = item.name.toLowerCase().includes(search) || hotel.name.toLowerCase().includes(search);
+          return matchesCat && matchesVeg && matchesSearch;
+        });
+
+        if (filteredMenu.length === 0 && search !== "") return;
+
+        const card = document.createElement("div");
+        card.className = `food-card overflow-hidden ${!hotel.isOpen ? "opacity-80" : ""}`;
+
+        const menuHtml = filteredMenu.map(item => {
+          const fullCart = cart.find(c => c.itemId === item.id && c.variant === "FULL");
+          const halfCart = cart.find(c => c.itemId === item.id && c.variant === "HALF");
+          const vegDot = item.type === "VEG"
+            ? `<span class="inline-block w-3.5 h-3.5 border border-emerald-600 p-0.5 mr-1.5 shrink-0"><span class="block w-full h-full bg-emerald-600 rounded-full"></span></span>`
+            : `<span class="inline-block w-3.5 h-3.5 border border-rose-600 p-0.5 mr-1.5 shrink-0"><span class="block w-full h-full bg-rose-600 rounded-full"></span></span>`;
+
+          const hasHalf = Number(item.halfPrice) > 0;
+          const priceLabel = hasHalf ? `Full ₹${item.price} • Half ₹${item.halfPrice}` : `₹${item.price}`;
+
+          let actionControls = "";
+          if (!hotel.isOpen) {
+            actionControls = `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Closed</span>`;
+          } else if (!item.inStock) {
+            actionControls = `<span class="text-[11px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">Sold Out</span>`;
+          } else {
+            const fullBtn = fullCart
+              ? `<div class="flex items-center bg-orange-600 text-white rounded-lg overflow-hidden"><button onclick="updateCartQty('${item.id}','FULL',-1)" class="px-2 py-1 text-xs font-bold">-</button><span class="px-1.5 text-[11px] font-black">${fullCart.qty}</span><button onclick="updateCartQty('${item.id}','FULL',1)" class="px-2 py-1 text-xs font-bold">+</button></div>`
+              : `<button onclick="addToCart('${hotel.id}','${item.id}','FULL')" class="bg-orange-50 text-orange-600 border border-orange-200 font-extrabold text-[11px] px-3 py-1.5 rounded-lg hover:bg-orange-600 hover:text-white">${hasHalf ? 'FULL +' : 'ADD +'}</button>`;
+
+            const halfBtn = hasHalf
+              ? (halfCart
+                  ? `<div class="flex items-center bg-amber-500 text-slate-950 rounded-lg overflow-hidden"><button onclick="updateCartQty('${item.id}','HALF',-1)" class="px-2 py-1 text-xs font-bold">-</button><span class="px-1.5 text-[11px] font-black">${halfCart.qty}</span><button onclick="updateCartQty('${item.id}','HALF',1)" class="px-2 py-1 text-xs font-bold">+</button></div>`
+                  : `<button onclick="addToCart('${hotel.id}','${item.id}','HALF')" class="bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-[11px] px-2.5 py-1 rounded-lg">HALF +</button>`)
+              : "";
+
+            actionControls = `<div class="flex flex-col items-end gap-1">${fullBtn}${halfBtn}</div>`;
+          }
+
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3 border-t border-orange-50">
+              <div class="flex items-center gap-3 flex-1 min-w-0">
+                <img src="${item.image || FALLBACK_FOOD_IMG}" alt="${item.name}" loading="lazy" onerror="this.src='${FALLBACK_FOOD_IMG}'" class="w-16 h-16 rounded-2xl img-zoom border border-orange-100 shrink-0" />
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    ${vegDot}
+                    <h4 class="font-bold text-sm text-slate-900 truncate">${item.name}</h4>
+                  </div>
+                  <p class="font-black text-xs sm:text-sm text-slate-900 mt-0.5">${priceLabel}</p>
+                  <p class="text-xs text-slate-500 line-clamp-1">${item.desc || `${hotel.name} spicy & fresh ${item.name}`}</p>
+                </div>
+              </div>
+              <div class="shrink-0">${actionControls}</div>
+            </div>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="relative h-32 bg-slate-950">
+            <img src="${hotel.coverImage || FALLBACK_HOTEL_IMG}" alt="${hotel.name}" loading="lazy" onerror="this.src='${FALLBACK_HOTEL_IMG}'" class="img-zoom w-full h-full object-cover opacity-75" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4 flex items-end justify-between text-white">
+              <div>
+                <h3 class="font-black text-base leading-tight">${hotel.name}</h3>
+                <p class="text-xs text-orange-100 mt-0.5"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>${hotel.area}</p>
+              </div>
+              ${hotel.isOpen
+                ? `<span class="text-[10px] font-black bg-emerald-500 text-white px-2.5 py-1 rounded-full">OPEN</span>`
+                : `<span class="text-[10px] font-black bg-rose-600 text-white px-2.5 py-1 rounded-full">CLOSED</span>`}
+            </div>
+          </div>
+          <div>${menuHtml || `<p class="p-4 text-xs text-slate-400">No items match filter.</p>`}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderFloatingCart();
+      renderCustomerActiveOrders();
+    }
+
+    function addToCart(hotelId, itemId, variant) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      const item = hotel.menu.find(m => m.id === itemId);
+      if (cart.length > 0 && cart[0].hotelId !== hotelId) {
+        if (!confirm("Switch restaurant cart to this item?")) return;
+        cart = [];
+      }
+      const unitPrice = variant === "HALF" && Number(item.halfPrice) > 0 ? Number(item.halfPrice) : Number(item.price);
+      const existing = cart.find(c => c.itemId === itemId && c.variant === variant);
+      if (existing) existing.qty += 1;
+      else {
+        cart.push({
+          hotelId,
+          hotelName: hotel.name,
+          itemId,
+          variant,
+          name: `${item.name}${Number(item.halfPrice) > 0 ? ` (${variant})` : ""}`,
+          price: unitPrice,
+          qty: 1
+        });
+      }
+      renderCustomerView();
+    }
+
+    function updateCartQty(itemId, variant, delta) {
+      const idx = cart.findIndex(c => c.itemId === itemId && c.variant === variant);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCustomerView();
+    }
+
+    function renderFloatingCart() {
+      const bar = document.getElementById("floatingCartBar");
+      if (cart.length === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartSubtotal").textContent = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      bar.classList.remove("hidden");
+    }
+
+    function openCheckoutModal() {
+      const areaSelect = document.getElementById("custArea");
+      areaSelect.innerHTML = state.areas.map(a => `<option value="${a.name}" data-fee="${a.fee}">${a.name} (Delivery: ₹${a.fee})</option>`).join("");
+      const coupSelect = document.getElementById("checkoutCouponSelect");
+      coupSelect.innerHTML = `<option value="0">-- Select Coupon (Optional) --</option>` +
+        state.coupons.map(c => `<option value="${c.discount}">${c.code} (Save ₹${c.discount})</option>`).join("");
+
+      // Auto-fetch saved customer profile
+      const prof = state.activeCustomerProfile;
+      if (prof) {
+        document.getElementById("custName").value = prof.name || "";
+        document.getElementById("custPhone").value = prof.phone || "";
+        if (prof.area) areaSelect.value = prof.area;
+        document.getElementById("custLandmark").value = prof.landmark || "";
+      }
+
+      document.getElementById("checkoutItemsList").innerHTML = cart.map(c => `
+        <div class="flex justify-between items-center bg-orange-50/70 px-3 py-2 rounded-xl">
+          <span class="font-semibold">${c.name} × ${c.qty}</span>
+          <span class="font-bold">₹${c.price * c.qty}</span>
+        </div>
+      `).join("");
+      updateCheckoutBill();
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckoutModal() { document.getElementById("checkoutModal").classList.add("hidden"); }
+
+    function updateCheckoutBill() {
+      const areaSelect = document.getElementById("custArea");
+      const fee = Number(areaSelect.options[areaSelect.selectedIndex]?.dataset.fee || 20);
+      const itemTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = Math.min(Number(document.getElementById("checkoutCouponSelect").value || 0), itemTotal);
+      const grand = Math.max(0, itemTotal + fee - discount);
+      document.getElementById("billItemTotal").textContent = itemTotal;
+      document.getElementById("billDeliveryFee").textContent = fee;
+      document.getElementById("billDiscount").textContent = discount;
+      document.getElementById("billGrandTotal").textContent = grand;
+      document.getElementById("btnPayAmount").textContent = grand;
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      const areaSelect = document.getElementById("custArea");
+      const areaName = areaSelect.value;
+      const deliveryFee = Number(areaSelect.options[areaSelect.selectedIndex]?.dataset.fee || 20);
+      const itemTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = Math.min(Number(document.getElementById("checkoutCouponSelect").value || 0), itemTotal);
+      const grandTotal = Math.max(0, itemTotal + deliveryFee - discount);
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const custData = {
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        area: areaName,
+        landmark: document.getElementById("custLandmark").value.trim(),
+        note: document.getElementById("custNote").value.trim()
+      };
+
+      state.activeCustomerProfile = {
+        name: custData.name,
+        phone: custData.phone,
+        area: custData.area,
+        landmark: custData.landmark
+      };
+      upsertCustomerRecord(state.activeCustomerProfile);
+
+      const orderId = "JLF" + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        id: orderId,
+        hotelId: cart[0].hotelId,
+        hotelName: cart[0].hotelName,
+        items: structuredClone(cart),
+        itemTotal,
+        deliveryFee,
+        discount,
+        grandTotal,
+        paymentMethod: "COD",
+        paymentStatus: "PENDING",
+        status: "PLACED",
+        riderId: null,
+        customer: custData,
+        dateKey: getTodayDateKey(),
+        createdAt: nowTime,
+        history: [
+          { time: nowTime, text: `Order ${orderId} sent to Restaurant Partner (${cart[0].hotelName})` }
+        ]
+      };
+
+      state.orders.unshift(newOrder);
+      cart = [];
+      saveState();
+      applyCustomerProfileHeader();
+      closeCheckoutModal();
+      renderCustomerView();
+      alert(`Order ${orderId} placed! Pay ₹${grandTotal} Cash on Delivery.`);
+    }
+
+    function renderCustomerActiveOrders() {
+      const sec = document.getElementById("customerActiveOrdersSection");
+      const list = document.getElementById("customerActiveOrdersList");
+      if (state.orders.length === 0) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+      list.innerHTML = state.orders.slice(0, 3).map(o => {
+        const rider = state.riders.find(r => r.id === o.riderId);
+        return `
+          <div class="food-card p-3.5 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <p class="text-xs font-black text-slate-900"><span class="text-orange-600">#${o.id}</span> • ${o.hotelName} (₹${o.grandTotal} COD)</p>
+              <p class="text-[11px] text-slate-500">${o.dateKey || ""} • ${o.customer.area} • ${o.customer.landmark}</p>
+              ${rider ? `<p class="text-[11px] text-emerald-700 font-bold mt-0.5">Rider: ${rider.name} (${rider.phone})</p>` : ""}
+            </div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-orange-100 text-orange-700">${o.status.replaceAll("_", " ")}</span>
+          </div>`;
+      }).join("");
+    }
+
+    // ==================== RESTAURANT PORTAL, DAY-WISE ORDERS & PAYOUT REQUEST ====================
+    function getHotelLedger(hotel) {
+      const validOrders = state.orders.filter(o => o.hotelId === hotel.id && o.status !== "REJECTED");
+      const gross = validOrders.reduce((s, o) => s + o.itemTotal, 0);
+      const netEarned = Math.round(gross * (1 - hotel.commissionPct / 100));
+      const settled = hotel.settledAmount || 0;
+      const pendingLedger = Math.max(0, netEarned - settled);
+      return { count: validOrders.length, gross, netEarned, settled, pendingLedger };
+    }
+
+    function requestHotelPayout(e) {
+      e.preventDefault();
+      const hotel = state.hotels.find(h => h.id === document.getElementById("partnerHotelSelect").value);
+      const ledger = getHotelLedger(hotel);
+      const reqAmtInput = document.getElementById("payoutReqAmount");
+      const reqAmount = Number(reqAmtInput.value) || ledger.pendingLedger;
+
+      if (reqAmount <= 0 || reqAmount > ledger.pendingLedger) {
+        alert(`Pending payout available is ₹${ledger.pendingLedger}.`);
+        return;
+      }
+
+      state.payoutRequests.unshift({
+        id: "PR" + Math.floor(1000 + Math.random() * 9000),
+        hotelId: hotel.id,
+        hotelName: hotel.name,
+        amount: reqAmount,
+        note: document.getElementById("payoutReqNote").value.trim() || "Payout Request",
+        status: "PENDING",
+        dateKey: getTodayDateKey(),
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      reqAmtInput.value = "";
+      document.getElementById("payoutReqNote").value = "";
+      saveState();
+      renderRestaurantPortal();
+      alert(`Payout request of ₹${reqAmount} sent to Super Admin!`);
+    }
+
+    function loadHotelSettingsToForm() {
+      const sel = document.getElementById("partnerHotelSelect");
+      if (state.hotels.length === 0) return;
+      const currentVal = sel.value || state.hotels[0].id;
+      sel.innerHTML = state.hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
+      sel.value = state.hotels.some(h => h.id === currentVal) ? currentVal : state.hotels[0].id;
+      const hotel = state.hotels.find(h => h.id === sel.value);
+      if (hotel) {
+        document.getElementById("partnerPortalMeta").textContent = `${hotel.area} • Commission: ${hotel.commissionPct}% • PIN: ${hotel.portalPass || "1234"}`;
+        autoGenerateSpicyDescription();
+      }
+    }
+
+    function renderRestaurantPortal() {
+      loadHotelSettingsToForm();
+      renderQuickCatalogButtons();
+      const hotel = state.hotels.find(h => h.id === document.getElementById("partnerHotelSelect").value);
+      if (!hotel) return;
+
+      const statusText = document.getElementById("hotelStatusText");
+      const toggleBtn = document.getElementById("hotelMasterToggleBtn");
+      if (hotel.isOpen) {
+        statusText.textContent = "OPEN";
+        statusText.className = "text-xs font-black text-emerald-600";
+        toggleBtn.textContent = "Close Shop";
+        toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-rose-600";
+      } else {
+        statusText.textContent = "CLOSED";
+        statusText.className = "text-xs font-black text-rose-600";
+        toggleBtn.textContent = "Open Shop";
+        toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600";
+      }
+
+      const ledger = getHotelLedger(hotel);
+      document.getElementById("hotelStatOrders").textContent = ledger.count;
+      document.getElementById("hotelStatSales").textContent = `₹${ledger.gross}`;
+      document.getElementById("hotelStatSettled").textContent = `₹${ledger.settled}`;
+      document.getElementById("hotelStatPendingLedger").textContent = `₹${ledger.pendingLedger}`;
+
+      const myReqs = state.payoutRequests.filter(r => r.hotelId === hotel.id);
+      document.getElementById("hotelPayoutRequestsStatus").innerHTML = myReqs.slice(0, 3).map(r => `
+        <div class="text-[11px] flex justify-between items-center bg-white px-3 py-1.5 rounded-xl border">
+          <span><b>${r.id}</b> • ₹${r.amount} (${r.dateKey || ""}) — ${r.note}</span>
+          <span class="font-bold px-2 py-0.5 rounded ${r.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : r.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${r.status}</span>
+        </div>
+      `).join("");
+
+      const allHotelOrders = state.orders.filter(o => o.hotelId === hotel.id);
+      checkHotelNewOrderBuzzer(allHotelOrders);
+
+      const dayMap = {};
+      allHotelOrders.filter(o => o.status !== "REJECTED").forEach(o => {
+        const dk = o.dateKey || getTodayDateKey();
+        if (!dayMap[dk]) dayMap[dk] = { orders: 0, sales: 0 };
+        dayMap[dk].orders += 1;
+        dayMap[dk].sales += o.itemTotal;
+      });
+
+      document.getElementById("hotelDayBreakdownCards").innerHTML = Object.entries(dayMap).map(([dk, info]) => `
+        <button type="button" onclick="document.getElementById('hotelOrderDateFilter').value='${dk}'; renderRestaurantPortal();" class="text-left p-2.5 rounded-2xl border border-orange-200 bg-white hover:bg-orange-50">
+          <p class="text-[11px] font-black text-orange-600">${dk}</p>
+          <p class="text-xs font-bold text-slate-900">${info.orders} Orders • ₹${info.sales}</p>
+        </button>
+      `).join("");
+
+      const selectedDate = document.getElementById("hotelOrderDateFilter").value;
+      const visibleOrders = selectedDate
+        ? allHotelOrders.filter(o => (o.dateKey || getTodayDateKey()) === selectedDate)
+        : allHotelOrders;
+
+      document.getElementById("hotelDaySummaryText").textContent = selectedDate
+        ? `Date ${selectedDate}: ${visibleOrders.length} orders`
+        : `All Dates: ${allHotelOrders.length} orders`;
+
+      document.getElementById("hotelOrdersList").innerHTML = visibleOrders.length === 0
+        ? `<div class="food-card p-6 text-center text-xs text-slate-400">No orders for selected date.</div>`
+        : visibleOrders.map(o => `
+          <div class="food-card p-4 space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="font-black text-sm text-orange-600">#${o.id}</span>
+                <span class="text-xs text-slate-400 ml-2">${o.dateKey || ""} • ${o.createdAt}</span>
+                <p class="text-xs font-semibold text-slate-800 mt-1">${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${o.customer.name} (${o.customer.phone}) • ${o.customer.area}</p>
+              </div>
+              <div class="text-right">
+                <p class="font-black text-sm">₹${o.itemTotal}</p>
+                <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-orange-100 text-orange-700 mt-1">${o.status}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-orange-50">
+              ${o.status === "PLACED" ? `
+                <button onclick="updateOrderStatus('${o.id}', 'ACCEPTED', 'Accepted by ${hotel.name}'); stopContinuousBuzzer();" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Accept</button>
+                <button onclick="updateOrderStatus('${o.id}', 'REJECTED', 'Rejected by ${hotel.name}'); stopContinuousBuzzer();" class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>
+              ` : ""}
+              ${o.status === "ACCEPTED" ? `
+                <button onclick="updateOrderStatus('${o.id}', 'PREPARING', 'Food preparing at ${hotel.name}')" class="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Preparing</button>
+              ` : ""}
+              ${o.status === "PREPARING" ? `
+                <button onclick="updateOrderStatus('${o.id}', 'READY', 'Food ready at ${hotel.name}')" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Food Ready</button>
+              ` : ""}
+            </div>
+          </div>
+        `).join("");
+
+      document.getElementById("hotelMenuList").innerHTML = (hotel.menu || []).map(item => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${item.image || FALLBACK_FOOD_IMG}" onerror="this.src='${FALLBACK_FOOD_IMG}'" class="w-12 h-12 rounded-xl img-zoom border shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${item.name}</p>
+              <p class="text-xs font-black text-orange-600">₹${item.price} <span class="text-slate-400 font-normal">• ${item.category}</span></p>
+              <p class="text-[11px] text-slate-500 truncate">${item.desc || ""}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleItemStock('${hotel.id}', '${item.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${item.inStock ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${item.inStock ? 'In Stock' : 'Off'}
+            </button>
+            <button onclick="editMenuItem('${hotel.id}', '${item.id}')" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-semibold">Edit</button>
+            <button onclick="deleteMenuItem('${hotel.id}', '${item.id}')" class="text-xs text-rose-600 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleRestaurantOpenStatus() {
+      const hotel = state.hotels.find(h => h.id === document.getElementById("partnerHotelSelect").value);
+      hotel.isOpen = !hotel.isOpen;
+      saveState();
+      renderRestaurantPortal();
+    }
+
+    function setHotelTab(tab) {
+      document.getElementById("hotelOrdersTab").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("hotelMenuTab").classList.toggle("hidden", tab !== "menu");
+      document.getElementById("htab-orders").className = tab === "orders" ? "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-600 text-white shrink-0" : "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-white border border-orange-200 text-slate-700 shrink-0";
+      document.getElementById("htab-menu").className = tab === "menu" ? "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-600 text-white shrink-0" : "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-white border border-orange-200 text-slate-700 shrink-0";
+    }
+
+    function saveMenuItem(e) {
+      e.preventDefault();
+      const hotel = state.hotels.find(h => h.id === document.getElementById("partnerHotelSelect").value);
+      if (!Array.isArray(hotel.menu)) hotel.menu = [];
+      const editId = document.getElementById("editItemId").value;
+      const itemName = document.getElementById("itemName").value.trim();
+      const finalDesc = document.getElementById("itemDesc").value.trim() || `${hotel.name} spicy & fresh ${itemName} prepared hot for you`;
+
+      const itemData = {
+        id: editId || "m" + Date.now(),
+        name: itemName,
+        price: Number(document.getElementById("itemPrice").value),
+        halfPrice: Number(document.getElementById("itemHalfPrice").value || 0),
+        category: document.getElementById("itemCategory").value,
+        type: document.getElementById("itemType").value,
+        desc: finalDesc,
+        image: document.getElementById("itemImageUrl").value.trim() || FALLBACK_FOOD_IMG,
+        inStock: true
+      };
+
+      if (editId) {
+        const idx = hotel.menu.findIndex(m => m.id === editId);
+        itemData.inStock = hotel.menu[idx].inStock;
+        hotel.menu[idx] = itemData;
+      } else {
+        hotel.menu.push(itemData);
+      }
+      saveState();
+      resetMenuForm();
+      renderRestaurantPortal();
+    }
+
+    function editMenuItem(hotelId, itemId) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      const item = hotel.menu.find(m => m.id === itemId);
+      document.getElementById("menuFormTitle").textContent = "Edit Food Item";
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("itemName").value = item.name;
+      document.getElementById("itemPrice").value = item.price;
+      document.getElementById("itemHalfPrice").value = item.halfPrice || "";
+      document.getElementById("itemCategory").value = item.category;
+      document.getElementById("itemType").value = item.type;
+      document.getElementById("itemDesc").value = item.desc || "";
+      document.getElementById("itemImageUrl").value = item.image || "";
+      document.getElementById("itemImagePreview").src = item.image || FALLBACK_FOOD_IMG;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetMenuForm() {
+      document.getElementById("menuFormTitle").textContent = "Add / Edit Food Item";
+      document.getElementById("editItemId").value = "";
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemPrice").value = "";
+      document.getElementById("itemHalfPrice").value = "";
+      document.getElementById("itemDesc").value = "";
+      document.getElementById("itemImageUrl").value = "";
+      document.getElementById("itemImagePreview").src = FALLBACK_FOOD_IMG;
+      autoGenerateSpicyDescription(true);
+    }
+
+    function toggleItemStock(hotelId, itemId) {
+      const item = state.hotels.find(h => h.id === hotelId).menu.find(m => m.id === itemId);
+      item.inStock = !item.inStock;
+      saveState();
+      renderRestaurantPortal();
+    }
+
+    function deleteMenuItem(hotelId, itemId) {
+      if (!confirm("Delete this item?")) return;
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      hotel.menu = hotel.menu.filter(m => m.id !== itemId);
+      saveState();
+      renderRestaurantPortal();
+    }
+
+    function updateOrderStatus(orderId, status, customLog = null) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = status;
+      if (status === "DELIVERED") order.paymentStatus = "PAID";
+      if (!Array.isArray(order.history)) order.history = [];
+      order.history.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: customLog || `Status updated to ${status}`
+      });
+      saveState();
+      renderAll();
+    }
+
+    // ==================== TEAM LEADER & DELIVERY BOY ====================
+    function renderTeamLeaderPortal() {
+      document.getElementById("tlRidersList").innerHTML = state.riders.map(r => `
+        <div class="p-2.5 rounded-xl border flex items-center justify-between ${r.isOnline ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+          <div>
+            <p class="font-bold text-xs">${r.name}</p>
+            <p class="text-[11px] text-slate-500">${r.phone} • ${formatShiftDuration(r)}</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.isOnline ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'}">
+            ${r.isOnline ? 'ONLINE' : 'OFFLINE'}
+          </span>
+        </div>
+      `).join("");
+
+      const onlineRiders = state.riders.filter(r => r.isOnline);
+      document.getElementById("tlOrdersList").innerHTML = state.orders.length === 0
+        ? `<div class="food-card p-6 text-center text-xs text-slate-400">No orders yet.</div>`
+        : state.orders.map(o => {
+          const isUnresponded = o.status === "PLACED";
+          return `
+            <div class="food-card p-4 space-y-2.5 ${isUnresponded ? 'border-orange-300 bg-orange-50/40' : ''}">
+              <div class="flex flex-wrap justify-between items-start gap-2">
+                <div>
+                  <span class="font-black text-sm text-orange-600">#${o.id}</span>
+                  <span class="text-xs text-slate-400 ml-1.5">${o.dateKey || ""} • ${o.createdAt}</span>
+                  ${isUnresponded ? `<span class="ml-2 text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Escalate Now</span>` : ""}
+                  <p class="text-xs font-bold text-slate-900 mt-1">Hotel: ${o.hotelName} → Area: <span class="text-orange-600">${o.customer.area}</span></p>
+                  <p class="text-xs text-slate-600">${o.customer.name} (${o.customer.phone}) • ${o.customer.landmark}</p>
+                  <p class="text-xs font-bold mt-1">COD: ₹${o.grandTotal} • Status: <span class="text-indigo-600">${o.status}</span></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${o.status === "PLACED" ? `
+                    <button onclick="updateOrderStatus('${o.id}', 'ACCEPTED', 'Escalated & Accepted by Team Leader')" class="text-xs font-bold bg-orange-600 text-white px-3 py-1.5 rounded-xl">Force Accept</button>
+                  ` : ""}
+                  <select onchange="assignRider('${o.id}', this.value)" class="text-xs font-bold border rounded-xl px-3 py-2 bg-white">
+                    <option value="">-- Assign Rider --</option>
+                    ${onlineRiders.map(r => `<option value="${r.id}" ${o.riderId === r.id ? "selected" : ""}>${r.name}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-500 border-t border-orange-100 pt-2">
+                <b>History:</b> ${(o.history || []).map(h => `${h.text} (${h.time})`).join(" → ")}
+              </div>
+            </div>`;
+        }).join("");
+    }
+
+    function assignRider(orderId, riderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      order.riderId = riderId || null;
+      const rider = state.riders.find(r => r.id === riderId);
+      if (!Array.isArray(order.history)) order.history = [];
+      order.history.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: rider ? `Assigned to Rider ${rider.name}` : "Rider unassigned"
+      });
+      saveState();
+      renderAll();
+    }
+
+    function getRiderMetrics(riderId) {
+      const rider = state.riders.find(r => r.id === riderId);
+      const assignedOrders = state.orders.filter(o => o.riderId === riderId && o.status !== "REJECTED");
+      const deliveredOrders = assignedOrders.filter(o => o.status === "DELIVERED");
+      const payoutPerRide = state.brand.riderPayoutPerOrder || 25;
+      const earnings = deliveredOrders.length * payoutPerRide;
+      const deliveredCod = deliveredOrders.reduce((s, o) => s + o.grandTotal, 0);
+      const pendingCash = Math.max(0, deliveredCod - (rider?.cashSettled || 0));
+      return {
+        totalRides: assignedOrders.length,
+        deliveredCount: deliveredOrders.length,
+        earnings,
+        pendingCash,
+        settledCash: rider?.cashSettled || 0
+      };
+    }
+
+    function renderDeliveryPortal() {
+      const sel = document.getElementById("riderSelect");
+      if (state.riders.length === 0) return;
+      const currentVal = sel.value || state.riders[0].id;
+      sel.innerHTML = state.riders.map(r => `<option value="${r.id}">${r.name} (${r.phone})</option>`).join("");
+      sel.value = state.riders.some(r => r.id === currentVal) ? currentVal : state.riders[0].id;
+
+      const rider = state.riders.find(r => r.id === sel.value);
+      const dutyBtn = document.getElementById("riderDutyBtn");
+      dutyBtn.textContent = rider.isOnline ? "ON DUTY" : "OFF DUTY";
+      dutyBtn.className = rider.isOnline ? "px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600" : "px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-slate-500";
+
+      const m = getRiderMetrics(rider.id);
+      document.getElementById("riderTotalRides").textContent = `${m.totalRides} (${m.deliveredCount} Done)`;
+      document.getElementById("riderShiftDuration").textContent = formatShiftDuration(rider);
+      document.getElementById("riderEarningsStat").textContent = `₹${m.earnings}`;
+      document.getElementById("riderCashInHand").textContent = `₹${m.pendingCash}`;
+
+      const myOrders = state.orders.filter(o => o.riderId === rider.id);
+      checkRiderNewAssignmentBuzzer(rider.id, myOrders);
+
+      document.getElementById("riderOrdersList").innerHTML = myOrders.length === 0
+        ? `<div class="food-card p-6 text-center text-xs text-slate-400">No assigned rides for ${rider.name}.</div>`
+        : myOrders.map(o => `
+          <div class="food-card p-4 space-y-2.5">
+            <div class="flex justify-between">
+              <span class="font-black text-sm">#${o.id} • ${o.hotelName}</span>
+              <span class="text-xs font-black px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-700">${o.status}</span>
+            </div>
+            <div class="bg-orange-50/70 p-3 rounded-xl text-xs space-y-1">
+              <p><b>Customer:</b> ${o.customer.name} (<a href="tel:${o.customer.phone}" class="text-blue-600 underline">${o.customer.phone}</a>)</p>
+              <p><b>Area:</b> ${o.customer.area}</p>
+              <p><b>Landmark:</b> ${o.customer.landmark}</p>
+              <p class="text-sm font-black text-slate-900 pt-1">Collect COD: ₹${o.grandTotal}</p>
+            </div>
+            <div class="flex gap-2">
+              ${o.status !== "OUT_FOR_DELIVERY" && o.status !== "DELIVERED" ? `
+                <button onclick="updateOrderStatus('${o.id}', 'OUT_FOR_DELIVERY', 'Picked up by Rider ${rider.name}'); stopContinuousBuzzer();" class="flex-1 bg-orange-600 text-white font-bold text-xs py-2.5 rounded-xl">Picked Up • Out for Delivery</button>
+              ` : ""}
+              ${o.status === "OUT_FOR_DELIVERY" ? `
+                <button onclick="updateOrderStatus('${o.id}', 'DELIVERED', 'Delivered & COD ₹${o.grandTotal} collected by ${rider.name}'); stopContinuousBuzzer();" class="flex-1 bg-emerald-600 text-white font-black text-xs py-2.5 rounded-xl">Cash Collected (₹${o.grandTotal}) & Delivered</button>
+              ` : ""}
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function toggleRiderDuty() {
+      const rider = state.riders.find(r => r.id === document.getElementById("riderSelect").value);
+      rider.isOnline = !rider.isOnline;
+      rider.dutyStartedAt = rider.isOnline ? Date.now() : null;
+      saveState();
+      renderDeliveryPortal();
+    }
+
+    // ==================== SUPER ADMIN SEARCH, CUSTOMERS, TOP ORDERS & FULL CONTROL ====================
+    function inspectOrderFlow(orderId) {
+      inspectedOrderId = inspectedOrderId === orderId ? null : orderId;
+      renderAdminOrderInspector();
+    }
+
+    function renderAdminOrderInspector() {
+      const box = document.getElementById("adminOrderDetailInspector");
+      if (!inspectedOrderId) { box.classList.add("hidden"); return; }
+      const o = state.orders.find(x => x.id === inspectedOrderId);
+      if (!o) { box.classList.add("hidden"); return; }
+      const rider = state.riders.find(r => r.id === o.riderId);
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="font-extrabold text-sm text-slate-900">Order Flow: <span class="text-orange-600">#${o.id}</span></p>
+          <button onclick="inspectedOrderId=null; renderAdminOrderInspector();" class="text-xs font-bold text-slate-500">Close ×</button>
+        </div>
+        <p><b>Restaurant Partner:</b> ${o.hotelName}</p>
+        <p><b>Delivery Boy:</b> ${rider ? `${rider.name} (${rider.phone})` : "Not Assigned Yet"}</p>
+        <p><b>Customer:</b> ${o.customer.name} (${o.customer.phone}) • ${o.customer.area}, ${o.customer.landmark}</p>
+        <p><b>Items & Total:</b> ${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")} — <b>₹${o.grandTotal} (${o.paymentMethod})</b></p>
+        <p><b>Timeline:</b> ${(o.history || []).map(h => `${h.text} [${h.time}]`).join(" → ")}</p>
+      `;
+    }
+
+    function inspectHotelOrders(hotelId) {
+      inspectedHotelId = inspectedHotelId === hotelId ? null : hotelId;
+      renderAdminHotelDrawer();
+    }
+
+    function renderAdminHotelDrawer() {
+      const drawer = document.getElementById("adminHotelOrdersDrawer");
+      if (!inspectedHotelId) { drawer.classList.add("hidden"); return; }
+      const hotel = state.hotels.find(h => h.id === inspectedHotelId);
+      if (!hotel) { drawer.classList.add("hidden"); return; }
+      const hOrders = state.orders.filter(o => o.hotelId === hotel.id);
+      drawer.classList.remove("hidden");
+      drawer.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="font-extrabold text-xs text-slate-900">Orders for <span class="text-orange-600">${hotel.name}</span> (${hOrders.length})</p>
+          <button onclick="inspectedHotelId=null; renderAdminHotelDrawer();" class="text-xs font-bold text-slate-500">Close ×</button>
+        </div>
+        ${hOrders.length === 0
+          ? `<p class="text-xs text-slate-400">No orders for this vendor yet.</p>`
+          : hOrders.map(o => `
+            <div class="bg-white p-2.5 rounded-xl border text-xs flex justify-between items-center">
+              <div><b>#${o.id}</b> • ${o.customer.name} (${o.customer.area}) • ${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")}</div>
+              <span class="font-bold text-orange-600">₹${o.grandTotal} (${o.status})</span>
+            </div>
+          `).join("")}
+      `;
+    }
+
+    function inspectCustomerHistory(phone) {
+      inspectedCustomerPhone = inspectedCustomerPhone === phone ? null : phone;
+      renderAdminCustomerDrawer();
+    }
+
+    function renderAdminCustomerDrawer() {
+      const drawer = document.getElementById("adminCustomerHistoryDrawer");
+      if (!inspectedCustomerPhone) { drawer.classList.add("hidden"); return; }
+      const cust = state.customers.find(c => c.phone === inspectedCustomerPhone);
+      const custOrders = state.orders.filter(o => o.customer?.phone === inspectedCustomerPhone);
+      drawer.classList.remove("hidden");
+      drawer.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="font-black text-xs text-slate-900">Customer Profile & Order History: <span class="text-orange-600">${cust?.name || inspectedCustomerPhone}</span></p>
+          <button onclick="inspectedCustomerPhone=null; renderAdminCustomerDrawer();" class="text-xs font-bold text-slate-500">Close ×</button>
+        </div>
+        <p><b>Phone:</b> ${inspectedCustomerPhone} • <b>Area:</b> ${cust?.area || "-"} • <b>Landmark:</b> ${cust?.landmark || "-"}</p>
+        <p class="font-bold pt-1">Orders Placed (${custOrders.length}):</p>
+        ${custOrders.length === 0
+          ? `<p class="text-slate-500">Profile saved, no orders placed yet.</p>`
+          : custOrders.map(o => `<div class="bg-white p-2 rounded-xl border"><b>#${o.id}</b> • ${o.dateKey || ""} ${o.createdAt || ""} • ${o.hotelName} • ₹${o.grandTotal} (${o.status})</div>`).join("")}
+      `;
+    }
+
+    function renderAdminPortal() {
+      document.getElementById("adminSupportPhone").value = state.brand.supportPhone || "9876543210";
+      document.getElementById("adminLogoUrl").value = state.brand.logoUrl || "";
+      document.getElementById("adminLogoPreview").src = state.brand.logoUrl || FALLBACK_LOGO_IMG;
+      document.getElementById("adminRushBtn").textContent = state.brand.rushMode ? "Rush Mode: ON" : "Rush Mode: OFF";
+
+      const validOrders = state.orders.filter(o => o.status !== "REJECTED");
+      const codCollected = validOrders.filter(o => o.status === "DELIVERED").reduce((s, o) => s + o.grandTotal, 0);
+      const cashWithRiders = state.riders.reduce((s, r) => s + getRiderMetrics(r.id).pendingCash, 0);
+
+      document.getElementById("adminTotalOrders").textContent = validOrders.length;
+      document.getElementById("adminTotalCustomersCount").textContent = state.customers.length;
+      document.getElementById("adminCodCollected").textContent = `₹${codCollected}`;
+      document.getElementById("adminCashWithRiders").textContent = `₹${cashWithRiders}`;
+      document.getElementById("adminOrderCountBadge").textContent = `${state.orders.length} Total Orders`;
+
+      // Search by Order ID or Customer Name
+      const q = (document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
+      const matchedOrders = state.orders.filter(o =>
+        !q ||
+        o.id.toLowerCase().includes(q) ||
+        (o.customer?.name || "").toLowerCase().includes(q) ||
+        (o.customer?.phone || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("adminAllOrdersList").innerHTML = matchedOrders.length === 0
+        ? `<p class="text-xs text-slate-400">No matching orders found.</p>`
+        : matchedOrders.map(o => {
+          const rider = state.riders.find(r => r.id === o.riderId);
+          return `
+            <button type="button" onclick="inspectOrderFlow('${o.id}')" class="w-full text-left p-2.5 rounded-xl border border-orange-100 hover:border-orange-500 bg-orange-50/30 flex flex-wrap justify-between items-center gap-2 text-xs">
+              <div>
+                <span class="font-black text-orange-600">#${o.id}</span>
+                <span class="font-bold text-slate-900 ml-1.5">${o.customer?.name || ""}</span>
+                <span class="text-slate-500 ml-1.5">• ${o.hotelName} → Rider: <b>${rider ? rider.name : "Unassigned"}</b></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold">₹${o.grandTotal}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-700">${o.status}</span>
+              </div>
+            </button>`;
+        }).join("");
+
+      // Top Orders (Highest Value)
+      const topOrders = [...validOrders].sort((a, b) => b.grandTotal - a.grandTotal).slice(0, 5);
+      document.getElementById("adminTopOrdersList").innerHTML = topOrders.length === 0
+        ? `<p class="text-xs text-slate-400">Top orders will appear once orders are placed.</p>`
+        : topOrders.map((o, idx) => `
+          <button type="button" onclick="inspectOrderFlow('${o.id}')" class="w-full text-left p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 flex justify-between items-center text-xs">
+            <span><b class="text-orange-600">#${idx + 1}</b> • <b>#${o.id}</b> ${o.customer?.name || ""} (${o.hotelName})</span>
+            <span class="font-black text-slate-900">₹${o.grandTotal}</span>
+          </button>
+        `).join("");
+
+      renderAdminOrderInspector();
+      renderAdminHotelDrawer();
+      renderAdminCustomerDrawer();
+
+      // Customers List
+      document.getElementById("adminCustomersList").innerHTML = state.customers.length === 0
+        ? `<p class="text-xs text-slate-400">No customers registered yet.</p>`
+        : state.customers.map(c => {
+          const cOrders = state.orders.filter(o => o.customer?.phone === c.phone);
+          return `
+            <button type="button" onclick="inspectCustomerHistory('${c.phone}')" class="w-full text-left p-3 rounded-2xl border border-orange-100 hover:border-orange-500 bg-orange-50/30 flex flex-wrap justify-between items-center gap-2 text-xs">
+              <div>
+                <p class="font-black text-sm text-slate-900">${c.name} <span class="text-xs font-normal text-slate-500">(${c.phone})</span></p>
+                <p class="text-[11px] text-slate-600">${c.area} • ${c.landmark}</p>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-700 px-3 py-1 rounded-full">${cOrders.length} Orders</span>
+            </button>`;
+        }).join("");
+
+      // Payout Requests
+      document.getElementById("adminPayoutRequestsList").innerHTML = state.payoutRequests.length === 0
+        ? `<p class="text-xs text-slate-400">No payout requests yet.</p>`
+        : state.payoutRequests.map(req => `
+          <div class="p-3 rounded-2xl border border-orange-200 bg-orange-50/50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-xs text-slate-900">${req.id} • ${req.hotelName} — <span class="text-orange-600">₹${req.amount}</span></p>
+              <p class="text-[11px] text-slate-500">${req.dateKey || ""} ${req.createdAt || ""} • ${req.note}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${req.status === "PENDING" ? `
+                <button onclick="approvePayoutRequest('${req.id}')" class="text-[11px] font-bold bg-emerald-600 text-white px-3 py-1.5 rounded-lg">Approve & Settle</button>
+                <button onclick="rejectPayoutRequest('${req.id}')" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg">Reject</button>
+              ` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${req.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${req.status}</span>`}
+            </div>
+          </div>
+        `).join("");
+
+      // Cash Holder Breakdown
+      document.getElementById("adminCashBreakdownList").innerHTML = state.riders.map(r => {
+        const m = getRiderMetrics(r.id);
+        return `
+          <div class="p-3 rounded-2xl border border-orange-100 bg-orange-50/40 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-xs text-slate-900">${r.name} (${r.phone})</p>
+              <p class="text-[11px] text-slate-600">Cash in Hand: <b class="text-rose-600">₹${m.pendingCash}</b> • Submitted: ₹${m.settledCash}</p>
+            </div>
+            ${m.pendingCash > 0
+              ? `<button onclick="adminSettleRiderCash('${r.id}', ${m.pendingCash})" class="text-[11px] font-extrabold bg-orange-600 text-white px-3 py-1.5 rounded-lg shrink-0">Take ₹${m.pendingCash}</button>`
+              : `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">Cleared</span>`}
+          </div>`;
+      }).join("");
+
+      // Vendors / Hotels
+      document.getElementById("adminHotelsList").innerHTML = state.hotels.map(h => {
+        const ledger = getHotelLedger(h);
+        const menuCount = Array.isArray(h.menu) ? h.menu.length : 0;
+        return `
+          <div class="p-3.5 rounded-2xl border border-orange-100 bg-orange-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="inspectHotelOrders('${h.id}')">
+              <img src="${h.coverImage || FALLBACK_HOTEL_IMG}" onerror="this.src='${FALLBACK_HOTEL_IMG}'" class="w-12 h-12 rounded-xl img-zoom border shrink-0" />
+              <div>
+                <p class="font-black text-sm text-slate-900 underline decoration-orange-300">${h.name} <span class="text-xs font-normal text-slate-500">(${h.area})</span></p>
+                <p class="text-[11px] text-slate-600">PIN: <b>${h.portalPass || "1234"}</b> • Comm: <b>${h.commissionPct}%</b> • Items: <b>${menuCount}</b></p>
+                <p class="text-[11px] font-bold text-orange-600 mt-0.5">Pending: ₹${ledger.pendingLedger} • Paid: ₹${ledger.settled}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="inspectHotelOrders('${h.id}')" class="text-[11px] font-bold bg-white border border-orange-300 text-orange-600 px-2.5 py-1.5 rounded-lg">Orders (${ledger.count})</button>
+              <button onclick="switchRole('restaurant', '${h.id}')" class="text-[11px] font-bold bg-orange-600 text-white px-2.5 py-1.5 rounded-lg">Menu</button>
+              ${ledger.pendingLedger > 0 ? `
+                <button onclick="adminSettleHotelLedger('${h.id}', ${ledger.pendingLedger})" class="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg">Lump-Sum ₹${ledger.pendingLedger}</button>
+                <button onclick="adminPartialSettleHotel('${h.id}', ${ledger.pendingLedger})" class="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-1.5 rounded-lg">Part Pay</button>
+              ` : ""}
+              <button onclick="adminResetHotelPass('${h.id}')" class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg">Reset Pass</button>
+              <button onclick="adminRemoveHotel('${h.id}')" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg">Remove</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Riders
+      document.getElementById("adminRidersList").innerHTML = state.riders.map(r => {
+        const m = getRiderMetrics(r.id);
+        return `
+          <div class="p-3.5 rounded-2xl border border-orange-100 bg-orange-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <p class="font-black text-sm">${r.name} <span class="text-xs font-normal text-slate-500">(${r.phone} • ${r.zone || "Pattikonda"})</span></p>
+              <p class="text-[11px] text-slate-700 mt-0.5">Rides: <b>${m.totalRides}</b> • Shift: <b>${formatShiftDuration(r)}</b> • Earnings: <b class="text-emerald-700">₹${m.earnings}</b> • Cash: <b class="text-rose-600">₹${m.pendingCash}</b></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="adminToggleRider('${r.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg ${r.isOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                ${r.isOnline ? 'Online' : 'Offline'}
+              </button>
+              ${m.pendingCash > 0 ? `<button onclick="adminSettleRiderCash('${r.id}', ${m.pendingCash})" class="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-1.5 rounded-lg">Collect ₹${m.pendingCash}</button>` : ""}
+              <button onclick="adminRemoveRider('${r.id}')" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg">Remove</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Coupons, Banners, Areas
+      document.getElementById("adminCouponsList").innerHTML = state.coupons.map(c => `
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-orange-100 text-orange-700 px-3 py-1 rounded-full">
+          ${c.code} (-₹${c.discount})
+          <button onclick="adminDeleteCoupon('${c.code}')" class="text-rose-600 font-black">×</button>
+        </span>
+      `).join("");
+
+      document.getElementById("adminBannersList").innerHTML = state.banners.map(b => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl border bg-orange-50/40">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${b.image}" onerror="this.src='${FALLBACK_HOTEL_IMG}'" class="w-12 h-9 rounded-lg img-zoom border shrink-0" />
+            <p class="text-xs font-bold truncate">${b.title}</p>
+          </div>
+          <button onclick="adminDeleteBanner('${b.id}')" class="text-rose-600 text-xs px-2"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join("");
+
+      document.getElementById("adminAreasList").innerHTML = state.areas.map(a => `
+        <span class="text-[11px] font-semibold bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">${a.name}: <b>₹${a.fee}</b></span>
+      `).join("");
+    }
+
+    function approvePayoutRequest(reqId) {
+      const req = state.payoutRequests.find(r => r.id === reqId);
+      if (!req || req.status !== "PENDING") return;
+      const hotel = state.hotels.find(h => h.id === req.hotelId);
+      const ledger = getHotelLedger(hotel);
+      const payAmt = Math.min(req.amount, ledger.pendingLedger);
+      hotel.settledAmount = (hotel.settledAmount || 0) + payAmt;
+      req.status = "APPROVED";
+      saveState();
+      renderAdminPortal();
+      alert(`Approved & settled ₹${payAmt} for ${hotel.name}!`);
+    }
+
+    function rejectPayoutRequest(reqId) {
+      const req = state.payoutRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = "REJECTED";
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminPartialSettleHotel(hotelId, maxPending) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      const amt = Number(prompt(`Pending for ${hotel.name}: ₹${maxPending}. Enter amount to settle:`, maxPending));
+      if (!amt || amt <= 0 || amt > maxPending) return;
+      hotel.settledAmount = (hotel.settledAmount || 0) + amt;
+      saveState();
+      renderAdminPortal();
+    }
+
+    function toggleRushMode() {
+      state.brand.rushMode = !state.brand.rushMode;
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminAddHotel(e) {
+      e.preventDefault();
+      state.hotels.push({
+        id: "h" + Date.now(),
+        name: document.getElementById("newHotelName").value.trim(),
+        area: document.getElementById("newHotelArea").value.trim() + ", Pattikonda",
+        commissionPct: Number(document.getElementById("newHotelComm").value),
+        portalPass: document.getElementById("newHotelPass").value.trim() || "1234",
+        settledAmount: 0,
+        coverImage: document.getElementById("newHotelImage").value.trim() || FALLBACK_HOTEL_IMG,
+        isOpen: true,
+        menu: []
+      });
+      e.target.reset();
+      saveState();
+      renderAdminPortal();
+      alert("Vendor added!");
+    }
+
+    function adminResetHotelPass(hotelId) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      const nextPass = prompt(`Enter new Portal Password / PIN for ${hotel.name}:`, hotel.portalPass || "1234");
+      if (nextPass && nextPass.trim()) {
+        hotel.portalPass = nextPass.trim();
+        saveState();
+        renderAdminPortal();
+      }
+    }
+
+    function adminSettleHotelLedger(hotelId, amount) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      if (!confirm(`Confirm lump-sum settlement of ₹${amount} to ${hotel.name}?`)) return;
+      hotel.settledAmount = (hotel.settledAmount || 0) + amount;
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminRemoveHotel(hotelId) {
+      const hotel = state.hotels.find(h => h.id === hotelId);
+      if (!confirm(`Remove vendor "${hotel.name}"?`)) return;
+      state.hotels = state.hotels.filter(h => h.id !== hotelId);
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminAddRider(e) {
+      e.preventDefault();
+      state.riders.push({
+        id: "r" + Date.now(),
+        name: document.getElementById("newRiderName").value.trim(),
+        phone: document.getElementById("newRiderPhone").value.trim(),
+        zone: document.getElementById("newRiderArea").value.trim() || "Pattikonda",
+        isOnline: true,
+        dutyStartedAt: Date.now(),
+        cashSettled: 0
+      });
+      e.target.reset();
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminToggleRider(riderId) {
+      const rider = state.riders.find(r => r.id === riderId);
+      rider.isOnline = !rider.isOnline;
+      rider.dutyStartedAt = rider.isOnline ? Date.now() : null;
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminSettleRiderCash(riderId, amount) {
+      const rider = state.riders.find(r => r.id === riderId);
+      if (!confirm(`Mark ₹${amount} COD cash collected from ${rider.name}?`)) return;
+      rider.cashSettled = (rider.cashSettled || 0) + amount;
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminRemoveRider(riderId) {
+      const rider = state.riders.find(r => r.id === riderId);
+      if (!confirm(`Remove delivery partner "${rider.name}"?`)) return;
+      state.riders = state.riders.filter(r => r.id !== riderId);
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminAddCoupon(e) {
+      e.preventDefault();
+      const code = document.getElementById("couponCode").value.trim().toUpperCase();
+      const discount = Number(document.getElementById("couponOff").value);
+      const existing = state.coupons.find(c => c.code === code);
+      if (existing) existing.discount = discount;
+      else state.coupons.push({ code, discount });
+      e.target.reset();
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminDeleteCoupon(code) {
+      state.coupons = state.coupons.filter(c => c.code !== code);
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminSaveBrandContact(e) {
+      e.preventDefault();
+      state.brand.supportPhone = document.getElementById("adminSupportPhone").value.trim();
+      state.brand.logoUrl = document.getElementById("adminLogoUrl").value.trim();
+      saveState();
+      applyBrandAndContact();
+      renderAdminPortal();
+      alert("Logo & Direct Call/WhatsApp order number saved!");
+    }
+
+    function adminAddBanner(e) {
+      e.preventDefault();
+      state.banners.unshift({
+        id: "b" + Date.now(),
+        title: document.getElementById("bannerTitle").value.trim(),
+        badge: document.getElementById("bannerBadge").value.trim().toUpperCase(),
+        image: document.getElementById("bannerImageUrl").value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminDeleteBanner(id) {
+      state.banners = state.banners.filter(b => b.id !== id);
+      saveState();
+      renderAdminPortal();
+    }
+
+    function adminAddArea(e) {
+      e.preventDefault();
+      const name = document.getElementById("newAreaName").value.trim();
+      const fee = Number(document.getElementById("newAreaFee").value);
+      const existing = state.areas.find(a => a.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.fee = fee;
+      else state.areas.push({ name, fee });
+      e.target.reset();
+      saveState();
+      renderAdminPortal();
+    }
+
+    function renderAll() {
+      applyBrandAndContact();
+      if (currentRole === "customer") renderCustomerView();
+      if (currentRole === "restaurant") renderRestaurantPortal();
+      if (currentRole === "teamleader") renderTeamLeaderPortal();
+      if (currentRole === "delivery") renderDeliveryPortal();
+      if (currentRole === "admin") renderAdminPortal();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
