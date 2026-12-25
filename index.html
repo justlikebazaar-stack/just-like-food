@@ -16,17 +16,20 @@
     }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F8FAFC 260px);
       -webkit-tap-highlight-color: transparent;
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .food-card {
-      background: #ffffff;
+      background: #FFFFFF;
       border-radius: 24px;
-      border: 1px solid #ffedd5;
+      border: 1px solid #FFEDD5;
       box-shadow: 0 10px 28px -10px rgba(234, 88, 12, 0.14);
     }
+    .badge-ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .badge-warn { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .badge-err { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
   </style>
 </head>
 <body class="text-slate-900 pb-28">
@@ -34,8 +37,8 @@
   <!-- TOAST -->
   <div id="liveOrderToast" class="hidden fixed top-16 left-4 right-4 max-w-2xl mx-auto z-50 bg-[#0F172A] text-white border-2 border-[#FF5200] rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-[#FF5200] flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-bell text-white"></i>
+      <div id="liveToastIconWrap" class="w-10 h-10 rounded-xl bg-[#FF5200] flex items-center justify-center shrink-0">
+        <i id="liveToastIcon" class="fa-solid fa-bell text-white"></i>
       </div>
       <div class="min-w-0">
         <p id="liveToastTitle" class="text-xs font-black text-orange-400 uppercase">Notification</p>
@@ -48,7 +51,7 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="handleBrandClick()">
+      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="goPortal('/')">
         <img
           id="headerBrandLogo"
           src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=150&q=65"
@@ -61,26 +64,42 @@
             <h1 id="headerBrandName" class="font-black text-base sm:text-lg tracking-tight text-slate-900 truncate">Just like food</h1>
             <span id="portalRoleBadge" class="text-[10px] font-extrabold bg-gradient-to-r from-[#FF5200] to-red-500 text-white px-2 py-0.5 rounded-full">APP</span>
           </div>
-          <p id="headerAddressSub" class="text-[11px] text-slate-500 truncate">Old Peta, Pattikonda</p>
+          <p id="headerAddressSub" class="text-[11px] text-slate-500 truncate">Old Peta, Pattikonda • Support: <span id="headerSupportPhone">+91 6302825369</span></p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="goPortal('/vendor')" class="hidden sm:inline-flex text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-2.5 py-2 rounded-xl">Vendor</button>
+        <button type="button" onclick="goPortal('/delivery')" class="hidden sm:inline-flex text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-2 rounded-xl">Rider</button>
         <button type="button" id="customerHeaderAccountBtn" onclick="openCustomerProfileModal()" class="text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
           <i class="fa-solid fa-user"></i>
           <span id="headerProfileLabel" class="max-w-[90px] truncate">My Account</span>
         </button>
-        <button type="button" id="portalLogoutBtn" onclick="logoutAdminSession()" class="hidden text-xs font-bold bg-[#0F172A] text-white px-3 py-2 rounded-xl">Sign Out</button>
+        <button type="button" id="portalLogoutBtn" onclick="logoutCurrentPortal()" class="hidden text-xs font-bold bg-[#0F172A] text-white px-3 py-2 rounded-xl">Sign Out</button>
       </div>
     </div>
   </header>
 
-  <div id="maintenanceBanner" class="hidden max-w-5xl mx-auto px-4 pt-3">
-    <div class="bg-amber-100 border border-amber-300 text-amber-950 rounded-2xl p-3 text-xs font-extrabold">
+  <!-- ANNOUNCEMENT & MAINTENANCE BANNERS -->
+  <div id="announcementBanner" class="hidden max-w-5xl mx-auto px-4 pt-3">
+    <div class="bg-orange-50 border border-orange-200 text-orange-950 rounded-2xl p-3 text-xs font-bold flex items-center justify-between gap-2">
+      <span><i class="fa-solid fa-bullhorn text-[#FF5200] mr-1.5"></i><span id="announcementText"></span></span>
+      <a id="whatsappSupportLink" href="https://wa.me/916302825369" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold shrink-0">WhatsApp</a>
+    </div>
+  </div>
+  <div id="maintenanceBanner" class="hidden max-w-5xl mx-auto px-4 pt-2">
+    <div class="badge-warn rounded-2xl p-3 text-xs font-extrabold">
       <i class="fa-solid fa-triangle-exclamation mr-1"></i> Maintenance mode is enabled. New orders are temporarily paused.
     </div>
   </div>
 
-  <!-- 1. CUSTOMER (/) -->
+  <!-- LOADING BAR -->
+  <div id="globalLoadingBar" class="hidden max-w-5xl mx-auto px-4 pt-2">
+    <div class="h-1.5 w-full bg-orange-100 rounded-full overflow-hidden">
+      <div class="h-full w-2/3 bg-gradient-to-r from-[#FF5200] to-[#F59E0B] animate-pulse"></div>
+    </div>
+  </div>
+
+  <!-- 1. CUSTOMER APP (/) -->
   <main id="view-customer" class="max-w-5xl mx-auto px-4 pt-4 hidden">
     <div id="customer-tab-home" class="space-y-5">
       <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-r from-[#FF5200] via-[#F97316] to-[#F59E0B] text-white">
@@ -92,6 +111,7 @@
           </div>
           <div>
             <h2 id="heroBannerTitle" class="text-xl sm:text-2xl font-black leading-snug">Biryani, Tiffins, Fast Food & Bakery</h2>
+            <p id="heroBannerDesc" class="text-xs text-orange-100 mt-0.5">Pattikonda local kitchens & bakeries • Live order verification code</p>
             <div class="mt-2.5 relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-orange-600 text-sm"></i>
               <input type="text" id="customerSearch" oninput="renderCustomerView()" placeholder="Search biryani, dosa, puff, cake, shawarma, noodles..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm font-medium text-slate-900 bg-white focus:outline-none shadow-lg" />
@@ -103,7 +123,7 @@
       <section class="space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-black uppercase tracking-wider text-orange-700">Top Restaurants & Bakeries</h3>
-          <span class="text-[11px] text-slate-500 font-semibold">Tap store to filter</span>
+          <span id="customerZoneSummary" class="text-[11px] text-slate-500 font-semibold">Tap store to filter</span>
         </div>
         <div id="topRankedSliderBoxes" class="flex gap-3 overflow-x-auto hide-scrollbar pb-1"></div>
       </section>
@@ -117,7 +137,10 @@
       </div>
 
       <section class="space-y-3">
-        <h3 class="text-sm font-black text-slate-900">Menu Items</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-slate-900">Available Menu Items</h3>
+          <span id="customerMenuCount" class="text-xs text-slate-500 font-bold">0 items</span>
+        </div>
         <div id="mixedProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
     </div>
@@ -127,7 +150,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-black">My Orders</h2>
-            <p class="text-xs text-slate-500">Status, delivery code & cancel request</p>
+            <p class="text-xs text-slate-500">Live status, delivery code, cancellation & restaurant ratings</p>
           </div>
           <div class="flex items-center gap-1.5">
             <input type="tel" id="customerOrderLookupInput" oninput="renderCustomerOrders()" placeholder="Mobile lookup..." class="px-2.5 py-1.5 text-xs border border-orange-200 rounded-xl bg-orange-50/50 w-36" />
@@ -143,7 +166,10 @@
         <p class="text-[11px] text-orange-100 font-bold uppercase"><span id="cartCount">0</span> Items in Cart</p>
         <p class="text-sm font-black">₹<span id="cartSubtotal">0</span> <span class="text-[11px] font-normal text-orange-100">+ fees</span></p>
       </div>
-      <button type="button" onclick="openCheckoutModal()" class="bg-white text-orange-600 font-black text-xs px-4 py-2 rounded-xl shadow">Checkout (COD)</button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearCart()" class="bg-black/20 text-white font-bold text-xs px-3 py-2 rounded-xl">Clear</button>
+        <button type="button" onclick="openCheckoutModal()" class="bg-white text-orange-600 font-black text-xs px-4 py-2 rounded-xl shadow">Checkout (COD)</button>
+      </div>
     </div>
 
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-orange-200 shadow-lg">
@@ -156,22 +182,37 @@
     </nav>
   </main>
 
-  <!-- 2. VENDOR (/vendor) -->
+  <!-- 2. VENDOR PORTAL (/vendor) -->
+  <section id="vendorAuthGate" class="max-w-md mx-auto px-4 pt-10 hidden">
+    <div class="food-card p-6 space-y-4">
+      <span class="text-[10px] font-black uppercase bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">Vendor Login Gate</span>
+      <h2 class="text-xl font-black text-slate-900">Vendor Portal Sign In</h2>
+      <p class="text-xs text-slate-500">Use credentials issued by Super Admin. Disabled accounts are blocked.</p>
+      <form onsubmit="handlePortalCredentialLogin(event, 'vendor')" class="space-y-3">
+        <input type="text" id="vendorLoginId" required placeholder="Vendor Login ID / Email" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+        <input type="password" id="vendorLoginPass" required placeholder="Password" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#FF5200] text-white text-sm font-black">Sign In to Vendor Portal</button>
+      </form>
+      <p id="vendorAuthError" class="text-xs font-bold text-rose-600"></p>
+    </div>
+  </section>
+
   <main id="view-restaurant" class="max-w-5xl mx-auto px-4 pt-4 hidden space-y-5">
-    <div class="bg-[#0F172A] text-white rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+    <div class="bg-[#0F172A] text-white rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-store text-orange-400"></i>
-        <select id="partnerHotelSelect" onchange="loadHotelSettingsToForm(); renderRestaurantPortal();" class="bg-slate-800 text-white font-bold rounded-lg px-2.5 py-1 border border-slate-700"></select>
+        <span id="vendorLoginBadge" class="font-bold">Vendor</span>
       </div>
-      <span class="text-slate-300">Vendor Portal</span>
+      <span id="vendorStatusPill" class="px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-500/20 text-emerald-300">OPEN</span>
     </div>
 
     <div id="vendor-sub-dashboard" class="vendor-sub space-y-4">
       <div class="food-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[10px] font-extrabold uppercase text-orange-600">Vendor Dashboard</span>
             <h2 id="vendorShopHeading" class="text-lg font-black">Store</h2>
+            <p id="vendorMetaLine" class="text-xs text-slate-500">Pattikonda • Commission 15%</p>
           </div>
           <button type="button" id="hotelMasterToggleBtn" onclick="toggleRestaurantOpenStatus()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-rose-600">Close Shop</button>
         </div>
@@ -180,11 +221,11 @@
           <div class="bg-amber-50 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Active</p><p id="vStatActiveOrders" class="text-base font-black text-amber-800">0</p></div>
           <div class="bg-blue-50 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Picked Up</p><p id="vStatPickupOrders" class="text-base font-black text-blue-700">0</p></div>
           <div class="bg-rose-50 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Cancelled</p><p id="vStatCancelledOrders" class="text-base font-black text-rose-600">0</p></div>
-          <div class="bg-[#0F172A] text-white p-2.5 rounded-2xl col-span-2 sm:col-span-1"><p class="text-[10px] text-orange-300 font-bold">Wallet</p><p id="vStatPendingPayment" class="text-base font-black text-emerald-400">₹0</p></div>
+          <div class="bg-[#0F172A] text-white p-2.5 rounded-2xl col-span-2 sm:col-span-1"><p class="text-[10px] text-orange-300 font-bold">Payable Wallet</p><p id="vStatPendingPayment" class="text-base font-black text-emerald-400">₹0</p></div>
         </div>
       </div>
       <div class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Approved Orders</h3>
+        <h3 class="font-black text-sm">Incoming & Active Orders (COD)</h3>
         <div id="hotelOrdersList" class="space-y-2.5"></div>
       </div>
     </div>
@@ -212,7 +253,7 @@
 
     <div id="vendor-sub-cover" class="vendor-sub hidden space-y-4">
       <div class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Update Cover Image</h3>
+        <h3 class="font-black text-sm">Business Profile & Cover Image</h3>
         <img id="vendorCoverPreview" src="" alt="Cover" class="w-full h-36 rounded-2xl object-cover border bg-slate-100" />
         <input type="url" id="vendorCoverUrlInput" placeholder="Cover image URL..." class="w-full px-3 py-2 text-xs border rounded-xl" />
         <button type="button" onclick="saveStoreCoverImage()" class="w-full py-2.5 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold">Save Cover Image</button>
@@ -221,10 +262,11 @@
 
     <div id="vendor-sub-history" class="vendor-sub hidden space-y-4">
       <div class="food-card p-4 space-y-3">
-        <div class="flex justify-between items-center">
-          <h3 class="font-black text-sm">Order History</h3>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="font-black text-sm">Order History & Sales Summary</h3>
           <input type="date" id="vendorHistoryDateFilter" onchange="renderRestaurantPortal()" class="text-xs border rounded-xl px-2.5 py-1.5" />
         </div>
+        <div id="vendorSalesSummary" class="text-xs bg-orange-50 p-3 rounded-2xl font-bold text-slate-800"></div>
         <div id="vendorOrderHistoryList" class="space-y-2"></div>
       </div>
     </div>
@@ -239,7 +281,7 @@
         </div>
       </div>
       <div class="food-card p-4 space-y-2">
-        <h3 class="font-black text-sm">Payout Requests</h3>
+        <h3 class="font-black text-sm">Payout Requests & Settlements</h3>
         <div id="vendorWithdrawalHistoryList" class="space-y-2"></div>
       </div>
     </div>
@@ -248,27 +290,41 @@
       <div class="max-w-5xl mx-auto grid grid-cols-5 py-2 text-center">
         <button type="button" onclick="setVendorSubTab('dashboard')" class="text-[10px] font-extrabold text-orange-600">Dashboard</button>
         <button type="button" onclick="setVendorSubTab('menu')" class="text-[10px] font-bold text-slate-600">Menu</button>
-        <button type="button" onclick="setVendorSubTab('cover')" class="text-[10px] font-bold text-slate-600">Cover</button>
+        <button type="button" onclick="setVendorSubTab('cover')" class="text-[10px] font-bold text-slate-600">Profile</button>
         <button type="button" onclick="setVendorSubTab('history')" class="text-[10px] font-bold text-slate-600">History</button>
-        <button type="button" onclick="setVendorSubTab('withdraw')" class="text-[10px] font-bold text-slate-600">Withdraw</button>
+        <button type="button" onclick="setVendorSubTab('withdraw')" class="text-[10px] font-bold text-slate-600">Payouts</button>
       </div>
     </nav>
   </main>
 
-  <!-- 3. DELIVERY (/delivery) -->
+  <!-- 3. DELIVERY PARTNER PORTAL (/delivery & /rider) -->
+  <section id="riderAuthGate" class="max-w-md mx-auto px-4 pt-10 hidden">
+    <div class="food-card p-6 space-y-4">
+      <span class="text-[10px] font-black uppercase bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full">Rider Login Gate</span>
+      <h2 class="text-xl font-black text-slate-900">Delivery Partner Sign In</h2>
+      <p class="text-xs text-slate-500">Sign in with your assigned rider credentials. You only see your assigned orders.</p>
+      <form onsubmit="handlePortalCredentialLogin(event, 'delivery')" class="space-y-3">
+        <input type="text" id="riderLoginId" required placeholder="Rider Login ID / Phone" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+        <input type="password" id="riderLoginPass" required placeholder="Password" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-black">Sign In to Rider Portal</button>
+      </form>
+      <p id="riderAuthError" class="text-xs font-bold text-rose-600"></p>
+    </div>
+  </section>
+
   <main id="view-delivery" class="max-w-5xl mx-auto px-4 pt-4 hidden space-y-5">
-    <div class="bg-[#0F172A] text-white rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+    <div class="bg-[#0F172A] text-white rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-motorcycle text-orange-400"></i>
-        <select id="riderSelect" onchange="renderDeliveryPortal()" class="bg-slate-800 text-white font-bold rounded-lg px-2.5 py-1 border border-slate-700"></select>
+        <span id="riderHeading" class="font-bold">Delivery Partner</span>
       </div>
-      <span class="text-slate-300">Delivery Portal</span>
+      <button type="button" id="riderOnlineToggleBtn" onclick="toggleRiderOnlineStatus()" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-extrabold">Online</button>
     </div>
 
     <div class="bg-white rounded-2xl p-2 border border-orange-200 grid grid-cols-3 gap-1.5 text-xs font-extrabold">
       <button type="button" onclick="setRiderMainTab('orders')" id="rtab-orders" class="py-2 rounded-xl bg-[#FF5200] text-white">Orders</button>
       <button type="button" onclick="setRiderMainTab('history')" id="rtab-history" class="py-2 rounded-xl text-slate-700">History</button>
-      <button type="button" onclick="setRiderMainTab('payment')" id="rtab-payment" class="py-2 rounded-xl text-slate-700">Payment</button>
+      <button type="button" onclick="setRiderMainTab('payment')" id="rtab-payment" class="py-2 rounded-xl text-slate-700">Earnings</button>
     </div>
 
     <div id="rider-tab-orders" class="rider-tab space-y-4">
@@ -288,7 +344,7 @@
     <div id="rider-tab-history" class="rider-tab hidden space-y-4">
       <div class="food-card p-4 space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="font-black text-sm">Order History</h3>
+          <h3 class="font-black text-sm">Delivery History</h3>
           <input type="date" id="riderDateFilter" onchange="renderDeliveryPortal()" class="text-xs border rounded-xl px-2.5 py-1.5" />
         </div>
         <div id="riderOrdersList" class="space-y-2"></div>
@@ -299,32 +355,30 @@
       <div class="food-card p-4 space-y-3">
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-emerald-50 p-2.5 rounded-2xl"><p class="text-[10px] font-bold">Earned</p><p id="riderEarningsStat" class="text-base font-black text-emerald-700">₹0</p></div>
-          <div class="bg-amber-50 p-2.5 rounded-2xl"><p class="text-[10px] font-bold">Paid</p><p id="riderPaidByAdminStat" class="text-base font-black text-amber-800">₹0</p></div>
+          <div class="bg-amber-50 p-2.5 rounded-2xl"><p class="text-[10px] font-bold">Settled</p><p id="riderPaidByAdminStat" class="text-base font-black text-amber-800">₹0</p></div>
           <div class="bg-rose-50 p-2.5 rounded-2xl"><p class="text-[10px] font-bold">Pending</p><p id="riderWithdrawableBal" class="text-base font-black text-rose-600">₹0</p></div>
         </div>
         <div class="flex gap-2">
           <input type="number" id="riderWithdrawAmountInput" min="1" placeholder="Withdraw ₹" class="w-40 px-3 py-2 text-xs border rounded-xl" />
-          <button type="button" onclick="riderRequestWithdraw()" class="flex-1 py-2 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold">Request Withdraw</button>
+          <button type="button" onclick="riderRequestWithdraw()" class="flex-1 py-2 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold">Request Payout</button>
         </div>
       </div>
       <div class="food-card p-4 space-y-2">
-        <h3 class="font-black text-sm">Withdraw History</h3>
+        <h3 class="font-black text-sm">Settlement History</h3>
         <div id="riderWithdrawHistoryList" class="space-y-2"></div>
       </div>
     </div>
   </main>
 
-  <!-- 4. ADMIN AUTH GATE -->
+  <!-- 4. SUPER ADMIN GOOGLE AUTH GATE (/admin) -->
   <section id="adminAuthGate" class="max-w-md mx-auto px-4 pt-10 hidden">
-    <div class="food-card p-6 space-y-4">
-      <span class="text-[10px] font-black uppercase bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">Super Admin Gate</span>
-      <h2 class="text-xl font-black text-slate-900">Sign In to Command Center</h2>
-      <p id="adminAuthNotice" class="text-xs text-slate-600">Authorized Firebase Admin login required.</p>
-      <form onsubmit="handleAdminSignIn(event)" class="space-y-3">
-        <input type="email" id="adminAuthEmail" required placeholder="Admin email" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
-        <input type="password" id="adminAuthPassword" required placeholder="Password" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
-        <button type="submit" id="adminSignInBtn" class="w-full py-2.5 rounded-xl bg-[#FF5200] text-white text-sm font-black">Sign In</button>
-      </form>
+    <div class="food-card p-6 space-y-4 text-center">
+      <span class="text-[10px] font-black uppercase bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">Google Sign-In Only</span>
+      <h2 class="text-xl font-black text-slate-900">Super Admin Command Center</h2>
+      <p id="adminAuthNotice" class="text-xs text-slate-600">Authorized Google accounts listed in <code>admins/{uid}</code> are permitted.</p>
+      <button type="button" onclick="handleAdminGoogleSignIn()" class="w-full py-3 rounded-xl bg-[#0F172A] text-white text-sm font-black flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-amber-400"></i> Sign In with Google
+      </button>
       <p id="adminAuthError" class="text-xs font-bold text-rose-600"></p>
     </div>
   </section>
@@ -335,7 +389,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="text-[10px] uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full font-extrabold">Just like food • Super Admin</span>
-          <h2 class="text-xl font-black mt-0.5">Super Admin Command Center</h2>
+          <h2 id="adminUserLabel" class="text-xl font-black mt-0.5">Super Admin Command Center</h2>
         </div>
         <div class="flex flex-wrap gap-1.5 bg-black/20 p-1.5 rounded-2xl text-xs font-extrabold">
           <button type="button" onclick="setAdminPeriod('TODAY')" data-period="TODAY" class="adm-per-btn px-3 py-1.5 rounded-xl bg-white text-orange-600">Today</button>
@@ -347,86 +401,59 @@
       </div>
 
       <div id="adminCustomFilterRow" class="hidden bg-black/25 p-3 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-900">
-        <input type="date" id="admCustomDate" onchange="renderAdminPortal()" class="px-2.5 py-1.5 rounded-xl bg-white font-bold" />
+        <input type="date" id="admCustomStartDate" onchange="renderAdminPortal()" class="px-2.5 py-1.5 rounded-xl bg-white font-bold" />
+        <input type="date" id="admCustomEndDate" onchange="renderAdminPortal()" class="px-2.5 py-1.5 rounded-xl bg-white font-bold" />
         <input type="month" id="admCustomMonth" onchange="renderAdminPortal()" class="px-2.5 py-1.5 rounded-xl bg-white font-bold" />
-        <input type="number" id="admCustomYear" min="2020" max="2035" placeholder="Year YYYY" oninput="renderAdminPortal()" class="px-2.5 py-1.5 rounded-xl bg-white font-bold" />
-      </div>
-
-      <div class="bg-black/25 rounded-2xl p-3 text-[11px] flex flex-wrap items-center justify-between gap-2">
-        <span><b>URLs:</b> <code>/</code> • <code>/vendor</code> • <code>/delivery</code> • <code>/admin</code></span>
-        <span id="admApprovalModeBadge" class="bg-white/20 px-2.5 py-0.5 rounded-full font-bold">Workflow: ADMIN_FIRST</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-        <div class="bg-black/20 p-3 rounded-2xl"><p class="text-[10px] font-bold uppercase">Active</p><p id="admPeriodActive" class="text-lg font-black">0</p></div>
+        <div class="bg-black/20 p-3 rounded-2xl"><p class="text-[10px] font-bold uppercase">GMV</p><p id="admGmv" class="text-lg font-black">₹0</p></div>
         <div class="bg-black/20 p-3 rounded-2xl"><p class="text-[10px] font-bold uppercase text-amber-200">Pending</p><p id="admPeriodPending" class="text-lg font-black text-amber-200">0</p></div>
         <div class="bg-black/20 p-3 rounded-2xl"><p class="text-[10px] font-bold uppercase text-emerald-200">Delivered</p><p id="admPeriodDelivered" class="text-lg font-black text-emerald-200">0</p></div>
         <div class="bg-black/20 p-3 rounded-2xl"><p class="text-[10px] font-bold uppercase text-rose-200">Cancelled</p><p id="admPeriodCancelled" class="text-lg font-black text-rose-200">0</p></div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-        <div class="bg-white text-slate-900 p-3 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Total Revenue</p><p id="admTotalRevenue" class="text-base font-black text-orange-600">₹0</p></div>
+        <div class="bg-white text-slate-900 p-3 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Platform Revenue</p><p id="admTotalRevenue" class="text-base font-black text-orange-600">₹0</p></div>
         <div class="bg-white text-slate-900 p-3 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Vendor Payable</p><p id="admTotalVendorsPay" class="text-base font-black">₹0</p></div>
         <div class="bg-white text-slate-900 p-3 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Rider Payable</p><p id="admTotalRidersPay" class="text-base font-black text-blue-700">₹0</p></div>
         <div class="bg-white text-slate-900 p-3 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Settled</p><p id="admTotalSettledPay" class="text-base font-black text-amber-700">₹0</p></div>
-        <div class="bg-[#0F172A] text-white p-3 rounded-2xl col-span-2 sm:col-span-1"><p class="text-[10px] text-emerald-300 font-bold">Remaining Profit</p><p id="admRemainingProfit" class="text-base font-black text-emerald-400">₹0</p></div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 text-center text-slate-900">
-        <div class="bg-white/95 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Vendors</p><p id="admTotalVendors" class="text-sm font-black">0</p></div>
-        <div class="bg-white/95 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Customers</p><p id="admTotalCustomers" class="text-sm font-black">0</p></div>
-        <div class="bg-white/95 p-2.5 rounded-2xl"><p class="text-[10px] text-slate-500 font-bold">Riders</p><p id="admTotalRiders" class="text-sm font-black">0</p></div>
+        <div class="bg-[#0F172A] text-white p-3 rounded-2xl col-span-2 sm:col-span-1"><p class="text-[10px] text-emerald-300 font-bold">Platform Profit</p><p id="admRemainingProfit" class="text-base font-black text-emerald-400">₹0</p></div>
       </div>
 
       <div class="bg-white text-slate-900 rounded-2xl p-2 shadow-lg border border-orange-200 flex gap-1.5 overflow-x-auto hide-scrollbar text-xs font-extrabold">
         <button type="button" onclick="openAdminSection('dashboard')" id="amenu-dashboard" class="admin-nav-btn px-3 py-2 rounded-xl bg-[#FF5200] text-white shrink-0">Dashboard</button>
         <button type="button" onclick="openAdminSection('orders')" id="amenu-orders" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Orders</button>
         <button type="button" onclick="openAdminSection('vendors')" id="amenu-vendors" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Vendors</button>
-        <button type="button" onclick="openAdminSection('vendor-payouts')" id="amenu-vendor-payouts" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Vendor Payouts</button>
         <button type="button" onclick="openAdminSection('riders')" id="amenu-riders" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Riders</button>
-        <button type="button" onclick="openAdminSection('rider-payouts')" id="amenu-rider-payouts" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Rider Payouts</button>
-        <button type="button" onclick="openAdminSection('charges')" id="amenu-charges" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Charges</button>
-        <button type="button" onclick="openAdminSection('areas')" id="amenu-areas" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Delivery Zones</button>
-        <button type="button" onclick="openAdminSection('branding')" id="amenu-branding" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Branding</button>
-        <button type="button" onclick="openAdminSection('promos')" id="amenu-promos" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Promotions</button>
-        <button type="button" onclick="openAdminSection('customers')" id="amenu-customers" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Customers</button>
-        <button type="button" onclick="openAdminSection('reports')" id="amenu-reports" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Reports</button>
-        <button type="button" onclick="openAdminSection('security')" id="amenu-security" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Security</button>
+        <button type="button" onclick="openAdminSection('credentials')" id="amenu-credentials" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Credentials</button>
+        <button type="button" onclick="openAdminSection('payouts')" id="amenu-payouts" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Payouts</button>
+        <button type="button" onclick="openAdminSection('charges')" id="amenu-charges" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Charges & Zones</button>
+        <button type="button" onclick="openAdminSection('promos')" id="amenu-promos" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Promos & Branding</button>
+        <button type="button" onclick="openAdminSection('customers')" id="amenu-customers" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Customers & Disputes</button>
+        <button type="button" onclick="openAdminSection('reports')" id="amenu-reports" class="admin-nav-btn px-3 py-2 rounded-xl shrink-0">Reports & Audit</button>
       </div>
     </div>
 
     <div id="admin-panel-dashboard" class="admin-panel space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section class="food-card p-4 space-y-2 text-xs"><h3 class="font-black text-sm">Order, COD & Cancellation Stats</h3><div id="adminDashboardStats" class="space-y-1 text-slate-700"></div></section>
-        <section class="food-card p-4 space-y-2 text-xs"><div class="flex justify-between items-center"><h3 class="font-black text-sm">Template Helper (Rules + Templates)</h3><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold">No External AI</span></div><div id="adminHelperOutput" class="space-y-1.5 text-slate-700"></div></section>
-      </div>
+      <section class="food-card p-4 space-y-2 text-xs"><h3 class="font-black text-sm">Analytics & Financial Ledger</h3><div id="adminAnalyticsSummary" class="space-y-1 text-slate-700"></div></section>
       <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Recent Orders</h3><div id="adminRecentOrdersList" class="space-y-2"></div></section>
     </div>
 
     <div id="admin-panel-orders" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Order Approval Workflow</h3>
-        <form onsubmit="saveApprovalWorkflow(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-          <select id="admApprovalMode" class="px-3 py-2 border rounded-xl font-bold bg-orange-50/40">
-            <option value="ADMIN_FIRST">1. Admin First</option>
-            <option value="ADMIN_TEAM_FIRST">2. Admin Team First</option>
-            <option value="RESTAURANT_FIRST">3. Restaurant First</option>
-            <option value="AUTO_APPROVE">4. Automatic Approval</option>
-            <option value="CUSTOM">5. Custom Workflow</option>
-          </select>
-          <input type="text" id="admTeamAssignee" placeholder="Team assignee / note" class="px-3 py-2 border rounded-xl" />
-          <input type="number" id="admApprovalLimitMins" min="1" max="120" value="10" class="px-3 py-2 border rounded-xl" />
-          <button type="submit" class="bg-[#0F172A] text-white font-extrabold rounded-xl py-2">Save Workflow</button>
-        </form>
-      </section>
-      <section class="food-card p-4 space-y-3">
         <div class="flex flex-wrap gap-2 text-xs">
           <input type="text" id="admOrderSearch" oninput="renderAdminPortal()" placeholder="Search Order ID / phone / vendor..." class="px-3 py-2 border rounded-xl flex-1 min-w-[180px]" />
           <select id="admOrderStatusFilter" onchange="renderAdminPortal()" class="px-3 py-2 border rounded-xl font-bold">
             <option value="ALL">All Statuses</option>
-            <option value="PENDING_ADMIN_APPROVAL">Pending Admin Approval</option>
-            <option value="APPROVED_FOR_VENDOR">Approved for Vendor</option>
-            <option value="ASSIGNED">Assigned</option>
+            <option value="PENDING_ADMIN_APPROVAL">Pending Approval</option>
+            <option value="APPROVED_FOR_VENDOR">Accepted / For Vendor</option>
+            <option value="PREPARING">Preparing</option>
+            <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+            <option value="ASSIGNED">Rider Assigned</option>
+            <option value="PICKED_UP">Picked Up</option>
+            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+            <option value="ON_HOLD">On Hold</option>
             <option value="DELIVERED">Delivered</option>
             <option value="CANCELLED">Cancelled</option>
           </select>
@@ -437,92 +464,111 @@
 
     <div id="admin-panel-vendors" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Add New Vendor</h3>
-        <form onsubmit="adminAddHotel(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <input type="text" id="newHotelName" required placeholder="Vendor / Restaurant Name *" class="px-3 py-2 border rounded-xl bg-orange-50/40 font-bold" />
-          <input type="text" id="newHotelArea" required placeholder="Area *" class="px-3 py-2 border rounded-xl bg-orange-50/40 font-bold" />
-          <input type="number" id="newHotelComm" value="15" min="0" max="50" placeholder="Commission %" class="px-3 py-2 border rounded-xl bg-orange-50/40 font-bold" />
-          <input type="url" id="newHotelCoverUrl" placeholder="Cover Image URL" class="sm:col-span-2 px-3 py-2 border rounded-xl bg-orange-50/40" />
-          <button type="submit" class="bg-[#FF5200] text-white font-extrabold py-2.5 rounded-xl">+ Add New Vendor</button>
+        <h3 class="font-black text-sm">Add Vendor</h3>
+        <form onsubmit="adminAddVendor(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input type="text" id="newVendorName" required placeholder="Name *" class="px-3 py-2 border rounded-xl font-bold" />
+          <input type="text" id="newVendorArea" required placeholder="Area *" class="px-3 py-2 border rounded-xl" />
+          <input type="number" id="newVendorComm" value="15" min="0" max="50" class="px-3 py-2 border rounded-xl" />
+          <button type="submit" class="bg-[#FF5200] text-white font-extrabold rounded-xl py-2">+ Add Vendor</button>
         </form>
+        <div id="adminVendorsList" class="space-y-2"></div>
       </section>
-      <section class="food-card p-4 space-y-3"><h3 class="font-black text-sm">Vendors List</h3><div id="adminHotelsList" class="space-y-2.5"></div></section>
     </div>
 
-    <div id="admin-panel-vendor-payouts" class="admin-panel hidden space-y-4"><section class="food-card p-4 space-y-3"><h3 class="font-black text-sm">Vendor Payouts</h3><div id="adminVendorPayoutsList" class="space-y-2.5"></div></section></div>
     <div id="admin-panel-riders" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Add / Manage Delivery Partners</h3>
+        <h3 class="font-black text-sm">Add Rider</h3>
         <form onsubmit="adminAddRider(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-          <input type="text" id="newRiderName" required placeholder="Rider Name *" class="px-3 py-2 border rounded-xl font-bold" />
-          <input type="tel" id="newRiderPhone" required placeholder="Phone *" class="px-3 py-2 border rounded-xl font-bold" />
+          <input type="text" id="newRiderName" required placeholder="Name *" class="px-3 py-2 border rounded-xl font-bold" />
+          <input type="tel" id="newRiderPhone" required placeholder="Phone *" class="px-3 py-2 border rounded-xl" />
           <input type="text" id="newRiderZone" value="Old Peta, Pattikonda" class="px-3 py-2 border rounded-xl" />
           <button type="submit" class="bg-[#FF5200] text-white font-extrabold rounded-xl py-2">+ Add Rider</button>
         </form>
-        <div id="adminRidersList" class="space-y-2.5"></div>
+        <div id="adminRidersList" class="space-y-2"></div>
       </section>
     </div>
-    <div id="admin-panel-rider-payouts" class="admin-panel hidden space-y-4"><section class="food-card p-4 space-y-3"><h3 class="font-black text-sm">Rider Payouts & COD</h3><div id="adminRiderPayoutsList" class="space-y-2.5"></div></section></div>
+
+    <div id="admin-panel-credentials" class="admin-panel hidden space-y-4">
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm">Vendor & Rider Credentials (Create / Reset / Enable-Disable)</h3>
+        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          Note: Client-side salted SHA-256 is an interim compatibility mode; migrate to Firebase Auth / Cloud Functions for production password verification.
+        </p>
+        <form onsubmit="adminUpsertCredential(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+          <select id="credRole" onchange="syncCredEntityDropdown()" class="px-3 py-2 border rounded-xl font-bold">
+            <option value="vendor">Vendor</option>
+            <option value="delivery">Rider</option>
+          </select>
+          <select id="credEntityId" class="px-3 py-2 border rounded-xl font-bold"></select>
+          <input type="text" id="credLoginId" required placeholder="Login ID / Email" class="px-3 py-2 border rounded-xl font-bold" />
+          <input type="password" id="credPassword" required minlength="6" placeholder="Set / Reset Password" class="px-3 py-2 border rounded-xl font-bold" />
+          <button type="submit" class="bg-[#FF5200] text-white font-extrabold rounded-xl py-2">Save / Reset</button>
+        </form>
+        <div id="adminCredentialsList" class="space-y-2"></div>
+      </section>
+    </div>
+
+    <div id="admin-panel-payouts" class="admin-panel hidden space-y-4">
+      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Vendor Balances & UTR Settlement</h3><div id="adminVendorPayoutsList" class="space-y-2"></div></section>
+      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Rider Balances, COD Cash & UTR Settlement</h3><div id="adminRiderPayoutsList" class="space-y-2"></div></section>
+    </div>
 
     <div id="admin-panel-charges" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Delivery Charges (Future Orders Only)</h3>
+        <h3 class="font-black text-sm">Delivery Charges (Applies to Future Orders Only)</h3>
         <form onsubmit="saveChargesConfig(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <label class="font-bold">Base ₹<input type="number" id="chgBaseFee" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Per KM ₹<input type="number" id="chgPerKm" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Free Above ₹<input type="number" id="chgFreeThreshold" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Platform ₹<input type="number" id="chgPlatformFee" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Packaging ₹<input type="number" id="chgPackagingFee" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
+          <label class="font-bold">Peak ₹<input type="number" id="chgPeakFee" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Rain ₹<input type="number" id="chgRainFee" step="0.5" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
           <label class="font-bold">Min Order ₹<input type="number" id="chgMinOrder" class="mt-1 w-full px-2.5 py-2 border rounded-xl" /></label>
-          <label class="flex items-center gap-2 font-bold pt-5"><input type="checkbox" id="chgGstEnabled" /> GST (5%)</label>
           <button type="submit" class="col-span-2 sm:col-span-4 bg-[#FF5200] text-white font-extrabold py-2.5 rounded-xl">Save Charges</button>
         </form>
       </section>
-    </div>
-
-    <div id="admin-panel-areas" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Delivery Zones</h3>
+        <h3 class="font-black text-sm">Service Zones</h3>
         <form onsubmit="adminAddZone(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <input type="text" id="newZoneName" required placeholder="Zone Name (Old Peta)" class="px-3 py-2 border rounded-xl font-bold" />
           <input type="text" id="newZonePincode" placeholder="Pincode (518380)" class="px-3 py-2 border rounded-xl" />
-          <button type="submit" class="bg-[#FF5200] text-white font-extrabold rounded-xl py-2">+ Add Zone</button>
+          <button type="submit" class="bg-[#0F172A] text-white font-extrabold rounded-xl py-2">+ Add Zone</button>
         </form>
         <div id="adminZonesList" class="space-y-2"></div>
       </section>
     </div>
 
-    <div id="admin-panel-branding" class="admin-panel hidden space-y-4">
-      <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Branding & Hero Banner</h3>
-        <form onsubmit="saveBrandingConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <input type="text" id="brAppName" placeholder="App Name" class="px-3 py-2 border rounded-xl font-bold" />
-          <input type="url" id="brLogoUrl" placeholder="Logo URL" class="px-3 py-2 border rounded-xl" />
-          <input type="url" id="brBannerUrl" placeholder="Hero Banner URL" class="px-3 py-2 border rounded-xl" />
-          <input type="text" id="brBannerTitle" placeholder="Hero Banner Title" class="px-3 py-2 border rounded-xl" />
-          <label class="flex items-center gap-2 font-bold sm:col-span-2"><input type="checkbox" id="brMaintenance" /> Maintenance Mode</label>
-          <button type="submit" class="sm:col-span-2 bg-[#FF5200] text-white font-extrabold py-2.5 rounded-xl">Publish Branding</button>
-        </form>
-      </section>
-    </div>
-
     <div id="admin-panel-promos" class="admin-panel hidden space-y-4">
       <section class="food-card p-4 space-y-3">
-        <h3 class="font-black text-sm">Coupons & Promos</h3>
-        <form onsubmit="adminAddPromo(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <h3 class="font-black text-sm">Coupons & Promotions</h3>
+        <form onsubmit="adminAddPromo(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
           <input type="text" id="promoCode" required placeholder="CODE" class="px-3 py-2 border rounded-xl font-bold uppercase" />
           <select id="promoType" class="px-3 py-2 border rounded-xl font-bold"><option value="FLAT">Flat ₹</option><option value="PERCENT">Percent %</option></select>
           <input type="number" id="promoValue" required min="1" placeholder="Value" class="px-3 py-2 border rounded-xl" />
+          <input type="number" id="promoMinOrder" value="149" placeholder="Min ₹" class="px-3 py-2 border rounded-xl" />
           <button type="submit" class="bg-[#FF5200] text-white font-extrabold rounded-xl py-2">+ Add</button>
         </form>
         <div id="adminPromosList" class="space-y-2"></div>
       </section>
+      <section class="food-card p-4 space-y-3">
+        <h3 class="font-black text-sm">Branding, Support & Maintenance</h3>
+        <form onsubmit="saveBrandingConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <input type="text" id="brAppName" placeholder="App Name" class="px-3 py-2 border rounded-xl font-bold" />
+          <input type="text" id="brSupportPhone" placeholder="Support Phone (+91...)" class="px-3 py-2 border rounded-xl" />
+          <input type="url" id="brBannerUrl" placeholder="Hero Banner URL" class="px-3 py-2 border rounded-xl" />
+          <input type="text" id="brBannerTitle" placeholder="Hero Banner Title" class="px-3 py-2 border rounded-xl" />
+          <input type="text" id="brAnnouncement" placeholder="Announcement Banner" class="sm:col-span-2 px-3 py-2 border rounded-xl" />
+          <label class="flex items-center gap-2 font-bold sm:col-span-2"><input type="checkbox" id="brMaintenance" /> Maintenance Mode</label>
+          <button type="submit" class="sm:col-span-2 bg-[#0F172A] text-white font-extrabold py-2.5 rounded-xl">Publish Branding</button>
+        </form>
+      </section>
     </div>
 
     <div id="admin-panel-customers" class="admin-panel hidden space-y-4">
-      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Customers</h3><div id="adminCustomersList" class="space-y-2"></div></section>
-      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Restaurant-Only Reviews</h3><div id="adminReviewsList" class="space-y-2"></div></section>
+      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Customers & COD Controls</h3><div id="adminCustomersList" class="space-y-2"></div></section>
+      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Complaints & Disputes</h3><div id="adminComplaintsList" class="space-y-2"></div></section>
+      <section class="food-card p-4 space-y-2"><h3 class="font-black text-sm">Restaurant Reviews</h3><div id="adminReviewsList" class="space-y-2"></div></section>
     </div>
 
     <div id="admin-panel-reports" class="admin-panel hidden space-y-4">
@@ -533,30 +579,29 @@
           <button type="button" onclick="exportPayoutsCsv()" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold">Export Payouts CSV</button>
         </div>
       </section>
-    </div>
-
-    <div id="admin-panel-security" class="admin-panel hidden space-y-4">
-      <section class="food-card p-4 space-y-2 text-xs">
-        <h3 class="font-black text-sm">Security & Audit Trail</h3>
-        <p class="text-slate-600">Verification codes are hidden from Admin tables. Firestore Rules + transactions guard payouts.</p>
-        <div id="adminAuditLogsList" class="space-y-1.5"></div>
-      </section>
+      <section class="food-card p-4 space-y-2 text-xs"><h3 class="font-black text-sm">Admin Audit Logs</h3><div id="adminAuditLogsList" class="space-y-1.5"></div></section>
     </div>
   </main>
 
+  <!-- CHECKOUT MODAL -->
   <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center"><h3 class="font-black text-base">Checkout (COD)</h3><button type="button" onclick="closeCheckoutModal()" class="font-black">✕</button></div>
       <form onsubmit="submitCustomerOrder(event)" class="space-y-2.5 text-xs">
-        <input type="text" id="custName" required placeholder="Name *" class="w-full px-3 py-2 border rounded-xl font-bold" />
-        <input type="tel" id="custPhone" required placeholder="Phone *" class="w-full px-3 py-2 border rounded-xl font-bold" />
-        <input type="text" id="custAddress" required placeholder="Address (Old Peta, Pattikonda) *" class="w-full px-3 py-2 border rounded-xl" />
+        <input type="text" id="custName" required placeholder="Full Name *" class="w-full px-3 py-2 border rounded-xl font-bold" />
+        <input type="tel" id="custPhone" required placeholder="Mobile Number *" class="w-full px-3 py-2 border rounded-xl font-bold" />
+        <input type="text" id="custAddress" required placeholder="Delivery Address (Old Peta, Pattikonda) *" class="w-full px-3 py-2 border rounded-xl" />
+        <div class="flex gap-2">
+          <input type="text" id="custCouponInput" placeholder="Coupon code" class="flex-1 px-3 py-2 border rounded-xl uppercase" />
+          <button type="button" onclick="renderCheckoutSummary()" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold">Apply</button>
+        </div>
         <div id="checkoutBillSummary" class="bg-orange-50 p-3 rounded-2xl space-y-1"></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#FF5200] text-white font-black">Place Order</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#FF5200] text-white font-black">Place COD Order</button>
       </form>
     </div>
   </div>
 
+  <!-- PROFILE MODAL -->
   <div id="customerProfileModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex justify-between items-center"><h3 class="font-black text-base">My Account</h3><button type="button" onclick="closeCustomerProfileModal()" class="font-black">✕</button></div>
@@ -581,10 +626,10 @@
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, setDoc, updateDoc, addDoc,
-      query, orderBy, limit, onSnapshot, runTransaction, serverTimestamp
+      query, where, orderBy, limit, onSnapshot, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 
     const DEFAULT_MASTER_MENUS = {
@@ -600,131 +645,162 @@
       }
     };
 
+    const portal = detectPortal();
     const state = {
-      portal: detectPortal(),
-      adminSection: "dashboard",
-      adminPeriod: "TODAY",
-      selectedCategory: "All",
-      selectedStoreId: null,
-      cart: [],
-      db: null,
-      auth: null,
-      authUser: null,
-      isAdminAuthorized: false,
-      unsubs: [],
+      db: null, auth: null, adminUser: null, isAdmin: false,
+      portalSession: JSON.parse(sessionStorage.getItem("jlf_portal_session") || "null"),
+      adminSection: "dashboard", adminPeriod: "TODAY",
+      selectedCategory: "All", selectedStoreId: null, cart: [], unsubs: [],
       profile: JSON.parse(localStorage.getItem("jlf_profile") || '{"name":"","phone":"","address":""}'),
       config: {
-        branding: { appName: "Just like food", logoUrl: "", bannerUrl: "", bannerTitle: "Biryani, Tiffins, Fast Food & Bakery", maintenanceMode: false },
-        charges: { baseFee: 20, perKm: 5, freeThreshold: 499, platformFee: 5, packagingFee: 10, rainFee: 0, minOrder: 99, gstEnabled: false, gstPct: 5 },
-        workflow: { mode: "ADMIN_FIRST", assignee: "", timeoutMins: 10 }
+        branding: { appName: "Just like food", supportPhone: "+91 6302825369", bannerUrl: "", bannerTitle: "Biryani, Tiffins, Fast Food & Bakery", announcement: "", maintenanceMode: false },
+        charges: { baseFee: 20, perKm: 5, freeThreshold: 499, platformFee: 5, packagingFee: 10, peakFee: 0, rainFee: 0, minOrder: 99 }
       },
-      vendors: [], riders: [], orders: [], customers: [], zones: [], promos: [], payouts: [], reviews: [], auditLogs: []
+      vendors: [], riders: [], orders: [], customers: [], zones: [], promos: [], payouts: [], reviews: [], complaints: [], auditLogs: [], credentials: []
     };
 
     function detectPortal() {
-      const p = window.location.pathname.toLowerCase();
+      const p = location.pathname.toLowerCase();
       if (p.includes("admin")) return "admin";
-      if (p.includes("vendor") || p.includes("restaurant")) return "vendor";
+      if (p.includes("vendor")) return "vendor";
       if (p.includes("delivery") || p.includes("rider")) return "delivery";
       return "customer";
     }
+    window.goPortal = (path) => { location.href = path; };
 
-    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmtINR = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-    const toDate = (v) => {
-      if (!v) return null;
-      if (typeof v.toDate === "function") return v.toDate();
-      const d = new Date(v);
-      return Number.isNaN(d.getTime()) ? null : d;
-    };
+    const toDate = (v) => { if (!v) return null; if (typeof v.toDate === "function") return v.toDate(); const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+    const setLoading = (on) => document.getElementById("globalLoadingBar")?.classList.toggle("hidden", !on);
 
-    function showToast(title, body, isErr = false) {
+    function showToast(title, body, err = false) {
       const el = document.getElementById("liveOrderToast");
       document.getElementById("liveToastTitle").textContent = title;
       document.getElementById("liveToastBody").textContent = body;
-      el.classList.toggle("border-rose-500", isErr);
-      el.classList.toggle("border-[#FF5200]", !isErr);
+      el.classList.toggle("border-rose-500", err);
+      el.classList.toggle("border-[#FF5200]", !err);
       el.classList.remove("hidden");
       clearTimeout(window.__jlfToast);
       window.__jlfToast = setTimeout(() => el.classList.add("hidden"), 4000);
     }
     window.dismissOrderToast = () => document.getElementById("liveOrderToast").classList.add("hidden");
 
+    async function hashPassword(password, salt) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
     async function writeAudit(action, target, meta = {}) {
-      if (!state.db || !state.authUser) return;
-      await addDoc(collection(state.db, "auditLogs"), {
-        action, target, meta, actorUid: state.authUser.uid, actorEmail: state.authUser.email || "", createdAt: serverTimestamp()
-      });
+      if (!state.db || !state.adminUser || !state.isAdmin) return;
+      await addDoc(collection(state.db, "auditLogs"), { action, target, meta, actorUid: state.adminUser.uid, actorEmail: state.adminUser.email || "", createdAt: serverTimestamp() });
     }
 
-    function getDateBounds() {
-      const now = new Date();
-      const sod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
-      const eod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-      if (state.adminPeriod === "YESTERDAY") { const y = new Date(now); y.setDate(now.getDate() - 1); return { start: sod(y), end: eod(y) }; }
-      if (state.adminPeriod === "7_DAYS") { const s = new Date(now); s.setDate(now.getDate() - 6); return { start: sod(s), end: eod(now) }; }
-      if (state.adminPeriod === "THIS_MONTH") return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: eod(now) };
-      if (state.adminPeriod === "CUSTOM") {
-        const dv = document.getElementById("admCustomDate")?.value;
-        const mv = document.getElementById("admCustomMonth")?.value;
-        const yv = Number(document.getElementById("admCustomYear")?.value || 0);
-        if (dv) { const d = new Date(dv); return { start: sod(d), end: eod(d) }; }
-        if (mv) { const [y, m] = mv.split("-").map(Number); return { start: new Date(y, m - 1, 1), end: new Date(y, m, 0, 23, 59, 59, 999) }; }
-        if (yv >= 2020) return { start: new Date(yv, 0, 1), end: new Date(yv, 11, 31, 23, 59, 59, 999) };
+    // ADMIN GOOGLE AUTH ONLY
+    window.handleAdminGoogleSignIn = async () => {
+      document.getElementById("adminAuthError").textContent = "";
+      try {
+        setLoading(true);
+        await signInWithPopup(state.auth, new GoogleAuthProvider());
+      } catch (e) {
+        document.getElementById("adminAuthError").textContent = e.message;
+      } finally {
+        setLoading(false);
       }
-      return { start: sod(now), end: eod(now) };
-    }
+    };
 
-    function computeMetrics() {
-      const { start, end } = getDateBounds();
-      const inRange = (d) => d && d >= start && d <= end;
-      const periodOrders = state.orders.filter((o) => inRange(toDate(o.createdAt)));
-      const settledList = state.payouts.filter((p) => p.status === "completed" && inRange(toDate(p.settledAt)));
-      let active = 0, pending = 0, delivered = 0, cancelled = 0, revenue = 0, vendorPayable = 0, riderPayable = 0, codTotal = 0, refunds = 0;
-      const actors = { admin: 0, vendor: 0, customer: 0, rider: 0 };
-      for (const o of periodOrders) {
-        const st = String(o.status || "PENDING_ADMIN_APPROVAL").toUpperCase();
-        const sub = Number(o.itemsSubtotal ?? o.totalAmount ?? 0);
-        const comm = Number(o.vendorCommission ?? (sub * Number(o.vendorCommissionPct ?? 15)) / 100);
-        if (st.includes("PENDING")) pending++;
-        else if (st === "DELIVERED") {
-          delivered++;
-          revenue += comm + Number(o.platformFee || 0) + Number(o.packagingFee || 0);
-          vendorPayable += Math.max(0, sub - comm);
-          if (!o.riderSettled) riderPayable += Number(o.riderFee || 0);
-          if (String(o.paymentMethod || "COD").toUpperCase() === "COD") codTotal += Number(o.totalAmount || sub);
-        } else if (st.includes("CANCEL") || st === "REJECTED") {
-          cancelled++;
-          const a = String(o.cancellationActor || "admin").toLowerCase();
-          if (a in actors) actors[a]++;
-        } else active++;
-        if (o.refundStatus === "approved") refunds += Number(o.refundAmount || 0);
+    // VENDOR & RIDER CREDENTIAL LOGIN
+    window.handlePortalCredentialLogin = async (e, role) => {
+      e.preventDefault();
+      const loginId = (role === "vendor" ? document.getElementById("vendorLoginId").value : document.getElementById("riderLoginId").value).trim().toLowerCase();
+      const pass = role === "vendor" ? document.getElementById("vendorLoginPass").value : document.getElementById("riderLoginPass").value;
+      const errEl = document.getElementById(role === "vendor" ? "vendorAuthError" : "riderAuthError");
+      errEl.textContent = "";
+      setLoading(true);
+      try {
+        const snap = await getDoc(doc(state.db, "portalCredentials", `${role}_${loginId.replace(/[^a-z0-9._@-]/g, "_")}`));
+        let cred = snap.exists() ? snap.data() : null;
+        if (!cred) {
+          const qSnap = await getDoc(doc(state.db, "portalCredentials", state.credentials.find((c) => c.role === role && String(c.loginId || "").toLowerCase() === loginId)?.id || "none"));
+          if (qSnap.exists()) cred = qSnap.data();
+        }
+        if (!cred || cred.active === false) return (errEl.textContent = "Invalid or disabled credentials.");
+        const digest = await hashPassword(pass, cred.salt || "");
+        if (digest !== cred.passwordHash) return (errEl.textContent = "Invalid credentials.");
+        state.portalSession = { role, entityId: cred.entityId, loginId: cred.loginId };
+        sessionStorage.setItem("jlf_portal_session", JSON.stringify(state.portalSession));
+        startListeners();
+        renderActivePortal();
+      } catch (err) {
+        errEl.textContent = "Login failed. Check credentials or rules.";
+      } finally {
+        setLoading(false);
       }
-      const settled = settledList.reduce((s, p) => s + Number(p.amount || 0), 0);
-      return { periodOrders, active, pending, delivered, cancelled, revenue, vendorPayable, riderPayable, settled, profit: Math.max(0, revenue - refunds), codTotal, refunds, actors };
-    }
+    };
 
+    window.logoutCurrentPortal = async () => {
+      sessionStorage.removeItem("jlf_portal_session");
+      state.portalSession = null;
+      if (portal === "admin" && state.auth) await signOut(state.auth);
+      startListeners();
+      renderActivePortal();
+    };
+
+    // ADMIN CREDENTIAL MANAGEMENT
+    window.syncCredEntityDropdown = () => {
+      const role = document.getElementById("credRole")?.value || "vendor";
+      const list = role === "vendor" ? state.vendors : state.riders;
+      const sel = document.getElementById("credEntityId");
+      if (sel) sel.innerHTML = list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+    };
+    window.adminUpsertCredential = async (e) => {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const role = document.getElementById("credRole").value;
+      const entityId = document.getElementById("credEntityId").value;
+      const loginId = document.getElementById("credLoginId").value.trim().toLowerCase();
+      const pass = document.getElementById("credPassword").value;
+      const salt = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+      const passwordHash = await hashPassword(pass, salt);
+      const id = `${role}_${entityId}`;
+      await setDoc(doc(state.db, "portalCredentials", id), { role, entityId, loginId, salt, passwordHash, active: true, updatedAt: serverTimestamp() }, { merge: true });
+      await writeAudit("CREDENTIAL_UPSERTED", `portalCredentials/${id}`, { role, entityId, loginId });
+      e.target.reset();
+      showToast("Saved", `Credentials updated for ${loginId}`);
+    };
+    window.adminToggleCredential = async (id, active) => {
+      if (!state.isAdmin) return;
+      await updateDoc(doc(state.db, "portalCredentials", id), { active: !active, updatedAt: serverTimestamp() });
+      await writeAudit("CREDENTIAL_TOGGLED", `portalCredentials/${id}`, { active: !active });
+    };
+
+    // CUSTOMER APP
     function applyBranding() {
       const b = state.config.branding || {};
       document.getElementById("headerBrandName").textContent = b.appName || "Just like food";
-      if (b.logoUrl) document.getElementById("headerBrandLogo").src = b.logoUrl;
+      document.getElementById("headerSupportPhone").textContent = b.supportPhone || "+91 6302825369";
+      document.getElementById("whatsappSupportLink").href = `https://wa.me/${String(b.supportPhone || "916302825369").replace(/\D/g, "")}`;
       if (b.bannerUrl) document.getElementById("heroBannerImg").src = b.bannerUrl;
       if (b.bannerTitle) document.getElementById("heroBannerTitle").textContent = b.bannerTitle;
+      const ann = document.getElementById("announcementBanner");
+      document.getElementById("announcementText").textContent = b.announcement || "";
+      ann.classList.toggle("hidden", !b.announcement);
       document.getElementById("maintenanceBanner").classList.toggle("hidden", !b.maintenanceMode);
     }
 
     function renderCustomerView() {
       const q = (document.getElementById("customerSearch")?.value || "").trim().toLowerCase();
       const vegOnly = Boolean(document.getElementById("vegOnlyFilter")?.checked);
-      const activeVendors = state.vendors.filter((v) => v.approved !== false && v.isOpen !== false);
+      const activeZones = state.zones.filter((z) => z.active !== false);
+      document.getElementById("customerZoneSummary").textContent = activeZones.length ? `Zones: ${activeZones.map((z) => z.name).join(", ")}` : "Tap store to filter";
 
+      const activeVendors = state.vendors.filter((v) => v.approved !== false && v.isOpen !== false);
       document.getElementById("topRankedSliderBoxes").innerHTML = activeVendors.map((v) => `
-        <button type="button" onclick="state.selectedStoreId = state.selectedStoreId === '${escapeHtml(v.id)}' ? null : '${escapeHtml(v.id)}'; renderCustomerView();" class="shrink-0 w-44 food-card p-3 text-left">
-          <img src="${escapeHtml(v.coverUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=60")}" class="w-full h-24 object-cover rounded-2xl mb-2" />
-          <p class="font-black text-xs truncate">${escapeHtml(v.name)}</p>
-          <p class="text-[10px] text-slate-500 truncate">${escapeHtml(v.area || "Pattikonda")}</p>
+        <button type="button" onclick="state.selectedStoreId = state.selectedStoreId === '${esc(v.id)}' ? null : '${esc(v.id)}'; renderCustomerView();" class="shrink-0 w-44 food-card p-3 text-left ${state.selectedStoreId === v.id ? "ring-2 ring-[#FF5200]" : ""}">
+          <img src="${esc(v.coverUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=60")}" class="w-full h-24 object-cover rounded-2xl mb-2" />
+          <p class="font-black text-xs truncate">${esc(v.name)}</p>
+          <p class="text-[10px] text-slate-500 truncate">${esc(v.area || "Pattikonda")}</p>
         </button>
-      `).join("") || `<p class="text-xs text-slate-500">No active vendors yet.</p>`;
+      `).join("") || `<p class="text-xs text-slate-500">No open kitchens right now.</p>`;
 
       const cats = ["All", "Tiffins", "Biryanis & Pulaos", "Starters", "Fast Food", "Bakery", "Drinks"];
       document.getElementById("categoryFilters").innerHTML = cats.map((c) => `
@@ -734,24 +810,25 @@
       const items = [];
       for (const v of activeVendors) {
         if (state.selectedStoreId && v.id !== state.selectedStoreId) continue;
-        for (const item of (v.menu || [])) {
-          if (item.available === false) continue;
-          if (state.selectedCategory !== "All" && item.category !== state.selectedCategory) continue;
-          if (vegOnly && item.isVeg === false) continue;
-          if (q && !`${item.name} ${v.name}`.toLowerCase().includes(q)) continue;
-          items.push({ v, item });
+        for (const m of (v.menu || [])) {
+          if (m.available === false) continue;
+          if (state.selectedCategory !== "All" && m.category !== state.selectedCategory) continue;
+          if (vegOnly && m.isVeg === false) continue;
+          if (q && !`${m.name} ${v.name} ${m.category || ""}`.toLowerCase().includes(q)) continue;
+          items.push({ v, m });
         }
       }
-      document.getElementById("mixedProductsGrid").innerHTML = items.map(({ v, item }) => `
+      document.getElementById("customerMenuCount").textContent = `${items.length} items`;
+      document.getElementById("mixedProductsGrid").innerHTML = items.map(({ v, m }) => `
         <div class="food-card p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] font-bold text-orange-600 uppercase">${escapeHtml(v.name)} • ${escapeHtml(item.category || "Menu")}</p>
-            <h4 class="font-black text-sm truncate">${escapeHtml(item.name)}</h4>
-            <p class="text-xs font-extrabold mt-0.5">${fmtINR(item.price)}</p>
+            <p class="text-[10px] font-bold text-orange-600 uppercase">${esc(v.name)} • ${esc(m.category || "Menu")}</p>
+            <h4 class="font-black text-sm truncate">${esc(m.name)}</h4>
+            <p class="text-xs font-extrabold mt-0.5">${fmtINR(m.price)}</p>
           </div>
-          <button type="button" onclick="addToCart('${escapeHtml(v.id)}','${escapeHtml(item.name)}')" class="px-3.5 py-2 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold shrink-0">+ ADD</button>
+          <button type="button" onclick="addToCart('${esc(v.id)}','${esc(m.name)}')" class="px-3.5 py-2 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold shrink-0">+ ADD</button>
         </div>
-      `).join("") || `<p class="text-xs text-slate-500">No items available.</p>`;
+      `).join("") || `<p class="text-xs text-slate-500">No matching available dishes.</p>`;
 
       const count = state.cart.reduce((s, x) => s + x.qty, 0);
       const sub = state.cart.reduce((s, x) => s + x.qty * x.price, 0);
@@ -761,242 +838,358 @@
     }
 
     window.addToCart = (vendorId, name) => {
+      if (state.cart.length && state.cart[0].vendorId !== vendorId) return showToast("Single Store Cart", "Clear cart to switch kitchens.", true);
       const v = state.vendors.find((x) => x.id === vendorId);
-      const item = (v?.menu || []).find((m) => m.name === name);
-      if (!v || !item) return;
-      const ex = state.cart.find((c) => c.vendorId === vendorId && c.name === name);
-      if (ex) ex.qty += 1;
-      else state.cart.push({ vendorId, vendorName: v.name, commissionPct: v.commissionPct ?? 15, name, price: Number(item.price || 0), qty: 1 });
+      const m = (v?.menu || []).find((i) => i.name === name && i.available !== false);
+      if (!v || !m) return;
+      const ex = state.cart.find((c) => c.name === name);
+      if (ex) ex.qty += 1; else state.cart.push({ vendorId, vendorName: v.name, commissionPct: Number(v.commissionPct ?? 15), name, price: Number(m.price || 0), qty: 1 });
       renderCustomerView();
-      showToast("Added", `${name} added to cart.`);
+      showToast("Added", `${name} added.`);
     };
+    window.clearCart = () => { state.cart = []; renderCustomerView(); };
 
+    window.renderCheckoutSummary = () => {
+      const sub = state.cart.reduce((s, x) => s + x.qty * x.price, 0);
+      const chg = state.config.charges;
+      const del = sub >= Number(chg.freeThreshold || 499) ? 0 : Number(chg.baseFee || 20);
+      const fees = Number(chg.platformFee || 0) + Number(chg.packagingFee || 0) + Number(chg.peakFee || 0) + Number(chg.rainFee || 0);
+      const code = (document.getElementById("custCouponInput")?.value || "").trim().toUpperCase();
+      const promo = state.promos.find((p) => p.active !== false && p.code === code && sub >= Number(p.minOrder || 0));
+      const discount = promo ? (promo.type === "PERCENT" ? Math.min(sub * Number(promo.value) / 100, Number(promo.maxDiscount || sub)) : Number(promo.value || 0)) : 0;
+      const total = Math.max(0, sub + del + fees - discount);
+      document.getElementById("checkoutBillSummary").innerHTML = `
+        <div class="flex justify-between"><span>Items</span><b>${fmtINR(sub)}</b></div>
+        <div class="flex justify-between"><span>Delivery + Fees</span><b>${fmtINR(del + fees)}</b></div>
+        <div class="flex justify-between text-emerald-700"><span>Discount</span><b>-${fmtINR(discount)}</b></div>
+        <div class="flex justify-between font-black text-orange-700"><span>Total (COD)</span><span>${fmtINR(total)}</span></div>`;
+      return { sub, del, fees, discount, total, promoCode: promo ? promo.code : "" };
+    };
     window.openCheckoutModal = () => {
       if (state.config.branding?.maintenanceMode) return showToast("Paused", "Maintenance mode active.", true);
       if (!state.cart.length) return;
       document.getElementById("custName").value = state.profile.name || "";
       document.getElementById("custPhone").value = state.profile.phone || "";
       document.getElementById("custAddress").value = state.profile.address || "";
-      const sub = state.cart.reduce((s, x) => s + x.qty * x.price, 0);
-      const chg = state.config.charges;
-      const del = sub >= Number(chg.freeThreshold || 499) ? 0 : Number(chg.baseFee || 20);
-      const gst = chg.gstEnabled ? ((sub + del) * Number(chg.gstPct || 5)) / 100 : 0;
-      const total = sub + del + Number(chg.platformFee || 0) + Number(chg.packagingFee || 0) + Number(chg.rainFee || 0) + gst;
-      document.getElementById("checkoutBillSummary").innerHTML = `
-        <div class="flex justify-between"><span>Items</span><b>${fmtINR(sub)}</b></div>
-        <div class="flex justify-between"><span>Fees & Delivery</span><b>${fmtINR(total - sub)}</b></div>
-        <div class="flex justify-between font-black text-orange-700"><span>Total (COD)</span><span>${fmtINR(total)}</span></div>`;
+      renderCheckoutSummary();
       document.getElementById("checkoutModal").classList.remove("hidden");
     };
     window.closeCheckoutModal = () => document.getElementById("checkoutModal").classList.add("hidden");
 
     window.submitCustomerOrder = async (e) => {
       e.preventDefault();
-      if (!state.db) return showToast("Config Missing", "Attach Firebase config first.", true);
-      const sub = state.cart.reduce((s, x) => s + x.qty * x.price, 0);
-      if (sub < Number(state.config.charges.minOrder || 0)) return showToast("Min Order", `Min order ${fmtINR(state.config.charges.minOrder)}`, true);
+      const sum = renderCheckoutSummary();
+      if (sum.sub < Number(state.config.charges.minOrder || 0)) return showToast("Min Order", `Minimum order is ${fmtINR(state.config.charges.minOrder)}`, true);
       const first = state.cart[0];
-      const mode = state.config.workflow?.mode || "ADMIN_FIRST";
-      const status = mode === "AUTO_APPROVE" ? "APPROVED_FOR_VENDOR" : mode === "RESTAURANT_FIRST" ? "PENDING_VENDOR_APPROVAL" : "PENDING_ADMIN_APPROVAL";
       const code = String(Math.floor(1000 + Math.random() * 9000));
       const commPct = Number(first.commissionPct ?? 15);
-      const total = sub + Number(state.config.charges.baseFee || 0) + Number(state.config.charges.platformFee || 0) + Number(state.config.charges.packagingFee || 0);
-      await addDoc(collection(state.db, "orders"), {
+      const cust = {
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim()
+      };
+      const ref = await addDoc(collection(state.db, "orders"), {
         orderCode: `JLF${Date.now().toString().slice(-6)}`,
-        customerName: document.getElementById("custName").value.trim(),
-        customerPhone: document.getElementById("custPhone").value.trim(),
-        customerAddress: document.getElementById("custAddress").value.trim(),
+        customerName: cust.name, customerPhone: cust.phone, customerAddress: cust.address,
         vendorId: first.vendorId, vendorName: first.vendorName, vendorCommissionPct: commPct,
-        vendorCommission: (sub * commPct) / 100, platformFee: Number(state.config.charges.platformFee || 0),
-        packagingFee: Number(state.config.charges.packagingFee || 0), items: state.cart, itemsSubtotal: sub, totalAmount: total,
-        paymentMethod: "COD", status, approvalWorkflowMode: mode, deliveryVerificationCode: code, deliveryCodeVerified: false, createdAt: serverTimestamp()
+        vendorCommission: (sum.sub * commPct) / 100,
+        deliveryCharge: sum.del, platformFee: Number(state.config.charges.platformFee || 0),
+        packagingFee: Number(state.config.charges.packagingFee || 0), discount: sum.discount, promoCode: sum.promoCode,
+        items: state.cart, itemsSubtotal: sum.sub, totalAmount: sum.total,
+        paymentMethod: "COD", status: "PENDING_ADMIN_APPROVAL",
+        deliveryVerificationCode: code, deliveryCodeVerified: false, createdAt: serverTimestamp()
       });
+      await setDoc(doc(state.db, "customers", cust.phone.replace(/\D/g, "") || ref.id), { ...cust, updatedAt: serverTimestamp() }, { merge: true });
       state.cart = [];
       closeCheckoutModal();
       renderCustomerView();
-      showToast("Order Placed", `Delivery code: ${code}`);
+      showToast("Order Placed", `Share code ${code} at delivery.`);
     };
 
     window.renderCustomerOrders = () => {
       const lookup = (document.getElementById("customerOrderLookupInput")?.value || "").trim();
       const list = state.orders.filter((o) => !lookup || String(o.customerPhone || "").includes(lookup));
       document.getElementById("customerOrdersList").innerHTML = list.map((o) => `
-        <div class="border border-orange-100 rounded-2xl p-3 text-xs space-y-1">
-          <div class="flex justify-between font-black"><span>${escapeHtml(o.orderCode || o.id)} • ${escapeHtml(o.vendorName || "")}</span><span class="text-orange-600">${escapeHtml(o.status)}</span></div>
-          <p>Total: <b>${fmtINR(o.totalAmount)}</b> • Code: <b>${o.deliveryCodeVerified ? "Verified" : escapeHtml(o.deliveryVerificationCode || "—")}</b></p>
+        <div class="border border-orange-100 rounded-2xl p-3 text-xs space-y-2">
+          <div class="flex justify-between font-black"><span>${esc(o.orderCode || o.id)} • ${esc(o.vendorName || "")}</span><span class="text-orange-600">${esc(o.status)}</span></div>
+          <p>Total: <b>${fmtINR(o.totalAmount)}</b> • Verification Code: <b>${o.deliveryCodeVerified ? "Verified" : esc(o.deliveryVerificationCode || "—")}</b></p>
+          <div class="flex flex-wrap gap-2">
+            ${["PENDING_ADMIN_APPROVAL", "APPROVED_FOR_VENDOR"].includes(o.status) ? `<button type="button" onclick="customerCancelOrder('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Cancel Order</button>` : ""}
+            ${o.status === "DELIVERED" ? `<button type="button" onclick="customerRateVendor('${esc(o.vendorId)}','${esc(o.vendorName)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Rate 5★</button>` : ""}
+            <button type="button" onclick="customerRaiseComplaint('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold">Report Issue</button>
+          </div>
         </div>
-      `).join("") || `<p class="text-xs text-slate-500">No orders.</p>`;
+      `).join("") || `<p class="text-xs text-slate-500">No orders found.</p>`;
+    };
+    window.customerCancelOrder = async (id) => {
+      const reason = prompt("Cancellation reason:");
+      if (!reason) return;
+      await updateDoc(doc(state.db, "orders", id), { status: "CANCELLED", cancellationActor: "customer", cancelReason: reason, cancelledAt: serverTimestamp() });
+    };
+    window.customerRateVendor = async (vendorId, vendorName) => {
+      const comment = prompt("Short review for restaurant:") || "Great food";
+      await addDoc(collection(state.db, "reviews"), { vendorId, vendorName, rating: 5, comment, hidden: false, createdAt: serverTimestamp() });
+      showToast("Thanks", "Review submitted.");
+    };
+    window.customerRaiseComplaint = async (orderId) => {
+      const issue = prompt("Describe your issue:");
+      if (!issue) return;
+      await addDoc(collection(state.db, "complaints"), { orderId, issue, status: "open", createdAt: serverTimestamp() });
+      showToast("Logged", "Support ticket created.");
     };
 
-    window.openCustomerProfileModal = () => {
-      document.getElementById("profileNameInput").value = state.profile.name || "";
-      document.getElementById("profilePhoneInput").value = state.profile.phone || "";
-      document.getElementById("profileAddressInput").value = state.profile.address || "";
-      document.getElementById("customerProfileModal").classList.remove("hidden");
-    };
+    window.openCustomerProfileModal = () => { document.getElementById("profileNameInput").value = state.profile.name || ""; document.getElementById("profilePhoneInput").value = state.profile.phone || ""; document.getElementById("profileAddressInput").value = state.profile.address || ""; document.getElementById("customerProfileModal").classList.remove("hidden"); };
     window.closeCustomerProfileModal = () => document.getElementById("customerProfileModal").classList.add("hidden");
-    window.saveCustomerProfile = () => {
-      state.profile = { name: document.getElementById("profileNameInput").value.trim(), phone: document.getElementById("profilePhoneInput").value.trim(), address: document.getElementById("profileAddressInput").value.trim() };
-      localStorage.setItem("jlf_profile", JSON.stringify(state.profile));
-      document.getElementById("headerProfileLabel").textContent = state.profile.name || "My Account";
-      closeCustomerProfileModal();
-    };
+    window.saveCustomerProfile = () => { state.profile = { name: document.getElementById("profileNameInput").value.trim(), phone: document.getElementById("profilePhoneInput").value.trim(), address: document.getElementById("profileAddressInput").value.trim() }; localStorage.setItem("jlf_profile", JSON.stringify(state.profile)); document.getElementById("headerProfileLabel").textContent = state.profile.name || "My Account"; closeCustomerProfileModal(); };
     window.bottomBarHome = () => { document.getElementById("customer-tab-home").classList.remove("hidden"); document.getElementById("customer-tab-orders").classList.add("hidden"); };
     window.bottomBarSearch = () => { window.bottomBarHome(); document.getElementById("customerSearch")?.focus(); };
     window.bottomBarMyOrders = () => { document.getElementById("customer-tab-home").classList.add("hidden"); document.getElementById("customer-tab-orders").classList.remove("hidden"); renderCustomerOrders(); };
     window.bottomBarMyAccount = () => openCustomerProfileModal();
-    window.handleBrandClick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-    window.populateVendorCategoryDropdown = () => {
-      const grp = document.getElementById("vendorMasterGroupSelect").value;
-      document.getElementById("vendorMasterCategorySelect").innerHTML = Object.keys(DEFAULT_MASTER_MENUS[grp] || {}).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    };
+    // VENDOR PORTAL
+    window.setVendorSubTab = (t) => { document.querySelectorAll(".vendor-sub").forEach((e) => e.classList.add("hidden")); document.getElementById(`vendor-sub-${t}`)?.classList.remove("hidden"); };
+    window.populateVendorCategoryDropdown = () => { const grp = document.getElementById("vendorMasterGroupSelect").value; document.getElementById("vendorMasterCategorySelect").innerHTML = Object.keys(DEFAULT_MASTER_MENUS[grp] || {}).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); };
     window.renderVendorCatalogGrid = () => {
       const grp = document.getElementById("vendorMasterGroupSelect").value;
       const cat = document.getElementById("vendorMasterCategorySelect").value;
       const q = (document.getElementById("vendorCatalogSearchInput")?.value || "").trim().toLowerCase();
       const items = (DEFAULT_MASTER_MENUS[grp]?.[cat] || []).filter((n) => !q || n.toLowerCase().includes(q));
-      document.getElementById("vendorCatalogGrid").innerHTML = items.map((n) => `<div class="border rounded-xl p-2 flex justify-between items-center text-xs"><span class="font-bold truncate">${escapeHtml(n)}</span><button type="button" onclick="vendorQuickAddItem('${escapeHtml(cat)}','${escapeHtml(n)}')" class="px-2 py-1 rounded-lg bg-[#FF5200] text-white font-extrabold">+ Add</button></div>`).join("");
+      document.getElementById("vendorCatalogGrid").innerHTML = items.map((n) => `<div class="border rounded-xl p-2 flex justify-between items-center text-xs"><span class="font-bold truncate">${esc(n)}</span><button type="button" onclick="vendorQuickAddItem('${esc(cat)}','${esc(n)}')" class="px-2 py-1 rounded-lg bg-[#FF5200] text-white font-extrabold">+ Add</button></div>`).join("");
     };
     window.vendorQuickAddItem = async (category, name) => {
-      const vid = document.getElementById("partnerHotelSelect")?.value;
-      const v = state.vendors.find((x) => x.id === vid);
-      if (!v || !state.db) return;
-      await updateDoc(doc(state.db, "vendors", vid), { menu: [...(v.menu || []), { id: String(Date.now()), name, category, price: 120, available: true, isVeg: true }] });
-      showToast("Added", `${name} added.`);
+      const v = state.vendors.find((x) => x.id === state.portalSession?.entityId);
+      if (!v) return;
+      await updateDoc(doc(state.db, "vendors", v.id), { menu: [...(v.menu || []), { id: String(Date.now()), name, category, price: 120, available: true, isVeg: true }] });
     };
-    window.setVendorSubTab = (t) => { document.querySelectorAll(".vendor-sub").forEach((e) => e.classList.add("hidden")); document.getElementById(`vendor-sub-${t}`)?.classList.remove("hidden"); };
-    window.loadHotelSettingsToForm = () => {
-      const v = state.vendors.find((x) => x.id === document.getElementById("partnerHotelSelect")?.value);
+    window.vendorToggleMenuItem = async (idx) => {
+      const v = state.vendors.find((x) => x.id === state.portalSession?.entityId);
+      if (!v?.menu?.[idx]) return;
+      const menu = [...v.menu]; menu[idx] = { ...menu[idx], available: menu[idx].available === false };
+      await updateDoc(doc(state.db, "vendors", v.id), { menu });
+    };
+    window.vendorUpdateOrderStatus = async (orderId, status) => {
+      const extra = status === "CANCELLED" ? { cancellationActor: "vendor", cancelReason: prompt("Reason:") || "Unavailable" } : {};
+      await updateDoc(doc(state.db, "orders", orderId), { status, ...extra });
+    };
+    window.toggleRestaurantOpenStatus = async () => { const v = state.vendors.find((x) => x.id === state.portalSession?.entityId); if (v) await updateDoc(doc(state.db, "vendors", v.id), { isOpen: v.isOpen === false }); };
+    window.saveStoreCoverImage = async () => { const v = state.vendors.find((x) => x.id === state.portalSession?.entityId); const url = document.getElementById("vendorCoverUrlInput").value.trim(); if (v && url) { await updateDoc(doc(state.db, "vendors", v.id), { coverUrl: url }); showToast("Saved", "Cover updated."); } };
+    window.vendorWithdrawPendingPayment = async () => {
+      const v = state.vendors.find((x) => x.id === state.portalSession?.entityId);
+      const amt = Number(document.getElementById("vendorWithdrawAmountInput").value || 0);
+      if (!v || amt <= 0 || amt > Number(v.pendingBalance || 0)) return showToast("Invalid", "Exceeds available balance.", true);
+      await addDoc(collection(state.db, "payouts"), { entityType: "vendor", entityId: v.id, entityName: v.name, amount: amt, status: "pending", createdAt: serverTimestamp() });
+      showToast("Requested", "Payout request recorded.");
+    };
+
+    function renderRestaurantPortal() {
+      const v = state.vendors.find((x) => x.id === state.portalSession?.entityId);
       if (!v) return;
       document.getElementById("vendorShopHeading").textContent = v.name || "Store";
+      document.getElementById("vendorMetaLine").textContent = `${v.area || "Pattikonda"} • Commission ${v.commissionPct ?? 15}%`;
+      const isOpen = v.isOpen !== false;
+      document.getElementById("vendorStatusPill").textContent = isOpen ? "OPEN" : "CLOSED";
+      document.getElementById("hotelMasterToggleBtn").textContent = isOpen ? "Close Shop" : "Open Shop";
       document.getElementById("vStatPendingPayment").textContent = fmtINR(v.pendingBalance || 0);
       document.getElementById("vendorWithdrawAvailText").textContent = fmtINR(v.pendingBalance || 0);
       document.getElementById("vendorCoverPreview").src = v.coverUrl || "";
       document.getElementById("vendorAddedCount").textContent = (v.menu || []).length;
-      document.getElementById("hotelMenuList").innerHTML = (v.menu || []).map((m) => `<div class="py-2 flex justify-between text-xs"><span>${escapeHtml(m.name)}</span><b>${fmtINR(m.price)}</b></div>`).join("");
-      const vPayouts = state.payouts.filter((p) => p.entityType === "vendor" && p.entityId === v.id);
-      document.getElementById("vendorWithdrawalHistoryList").innerHTML = vPayouts.map((p) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${fmtINR(p.amount)} • UTR: ${escapeHtml(p.utr || "Pending")}</span><b>${escapeHtml(p.status)}</b></div>`).join("") || `<p class="text-xs text-slate-500">No payouts yet.</p>`;
-    };
-    window.renderRestaurantPortal = () => {
-      const sel = document.getElementById("partnerHotelSelect");
-      if (sel && !sel.options.length) sel.innerHTML = state.vendors.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`).join("");
-      loadHotelSettingsToForm();
-      const vid = sel?.value;
-      const orders = state.orders.filter((o) => o.vendorId === vid && o.status !== "PENDING_ADMIN_APPROVAL");
-      document.getElementById("vStatTodayOrders").textContent = orders.length;
-      const html = orders.map((o) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between"><span>${escapeHtml(o.orderCode || o.id)} • ${fmtINR(o.totalAmount)}</span><b>${escapeHtml(o.status)}</b></div>`).join("") || `<p class="text-xs text-slate-500">No approved orders.</p>`;
-      document.getElementById("hotelOrdersList").innerHTML = html;
-      document.getElementById("vendorOrderHistoryList").innerHTML = html;
-    };
-    window.toggleRestaurantOpenStatus = async () => { const vid = document.getElementById("partnerHotelSelect")?.value; const v = state.vendors.find((x) => x.id === vid); if (v && state.db) await updateDoc(doc(state.db, "vendors", vid), { isOpen: v.isOpen === false }); };
-    window.saveStoreCoverImage = async () => { const vid = document.getElementById("partnerHotelSelect")?.value; const url = document.getElementById("vendorCoverUrlInput").value.trim(); if (vid && url && state.db) { await updateDoc(doc(state.db, "vendors", vid), { coverUrl: url }); showToast("Saved", "Cover updated."); } };
-    window.vendorWithdrawPendingPayment = async () => {
-      const vid = document.getElementById("partnerHotelSelect")?.value;
-      const amt = Number(document.getElementById("vendorWithdrawAmountInput").value || 0);
-      const v = state.vendors.find((x) => x.id === vid);
-      if (!v || amt <= 0 || amt > Number(v.pendingBalance || 0) || !state.db) return showToast("Invalid", "Check balance.", true);
-      await addDoc(collection(state.db, "payouts"), { entityType: "vendor", entityId: vid, entityName: v.name, amount: amt, status: "pending", createdAt: serverTimestamp() });
-      showToast("Requested", "Payout request sent.");
-    };
+      document.getElementById("hotelMenuList").innerHTML = (v.menu || []).map((m, i) => `<div class="py-2 flex justify-between items-center text-xs"><span><b>${esc(m.name)}</b> • ${fmtINR(m.price)}</span><button type="button" onclick="vendorToggleMenuItem(${i})" class="px-2.5 py-1 rounded-lg ${m.available === false ? "bg-slate-200" : "bg-emerald-600 text-white"} font-bold">${m.available === false ? "Unavailable" : "Available"}</button></div>`).join("");
 
-    window.setRiderMainTab = (t) => { document.querySelectorAll(".rider-tab").forEach((e) => e.classList.add("hidden")); document.getElementById(`rider-tab-${t}`)?.classList.remove("hidden"); };
-    window.renderDeliveryPortal = () => {
-      const sel = document.getElementById("riderSelect");
-      if (sel && !sel.options.length) sel.innerHTML = state.riders.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join("");
-      const r = state.riders.find((x) => x.id === sel?.value);
-      const rOrders = state.orders.filter((o) => o.riderId === r?.id);
-      document.getElementById("rDashTotalOrders").textContent = rOrders.length;
-      document.getElementById("rDashCodCashInHand").textContent = fmtINR(r?.codCashInHand || 0);
-      document.getElementById("riderEarningsStat").textContent = fmtINR(r?.totalEarned || 0);
-      document.getElementById("riderPaidByAdminStat").textContent = fmtINR(r?.totalPaid || 0);
-      document.getElementById("riderWithdrawableBal").textContent = fmtINR(r?.pendingBalance || 0);
-      document.getElementById("riderActiveTasksList").innerHTML = rOrders.map((o) => `
+      const mine = state.orders.filter((o) => o.vendorId === v.id && o.status !== "PENDING_ADMIN_APPROVAL");
+      document.getElementById("vStatTodayOrders").textContent = mine.length;
+      document.getElementById("vStatActiveOrders").textContent = mine.filter((o) => !["DELIVERED", "CANCELLED"].includes(o.status)).length;
+      document.getElementById("vStatPickupOrders").textContent = mine.filter((o) => ["PICKED_UP", "OUT_FOR_DELIVERY", "DELIVERED"].includes(o.status)).length;
+      document.getElementById("vStatCancelledOrders").textContent = mine.filter((o) => o.status === "CANCELLED").length;
+      document.getElementById("hotelOrdersList").innerHTML = mine.map((o) => `
         <div class="border rounded-2xl p-3 text-xs space-y-2">
-          <div class="flex justify-between font-black"><span>${escapeHtml(o.orderCode || o.id)}</span><span>${escapeHtml(o.status)}</span></div>
-          <div class="flex gap-2">
-            <input type="text" id="code_${escapeHtml(o.id)}" placeholder="Enter customer code" class="px-2.5 py-1.5 border rounded-xl flex-1" />
-            <button type="button" onclick="riderVerifyDeliver('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Deliver</button>
+          <div class="flex justify-between font-black"><span>${esc(o.orderCode || o.id)} • ${fmtINR(o.totalAmount)} (COD)</span><span>${esc(o.status)}</span></div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="vendorUpdateOrderStatus('${esc(o.id)}','PREPARING')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Preparing</button>
+            <button type="button" onclick="vendorUpdateOrderStatus('${esc(o.id)}','READY_FOR_PICKUP')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">Ready</button>
+            <button type="button" onclick="vendorUpdateOrderStatus('${esc(o.id)}','CANCELLED')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Reject</button>
           </div>
         </div>
-      `).join("") || `<p class="text-xs text-slate-500">No assigned orders.</p>`;
-      document.getElementById("riderOrdersList").innerHTML = rOrders.map((o) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${escapeHtml(o.orderCode || o.id)}</span><b>${escapeHtml(o.status)}</b></div>`).join("");
-      const rPayouts = state.payouts.filter((p) => p.entityType === "rider" && p.entityId === r?.id);
-      document.getElementById("riderWithdrawHistoryList").innerHTML = rPayouts.map((p) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${fmtINR(p.amount)} • UTR: ${escapeHtml(p.utr || "Pending")}</span><b>${escapeHtml(p.status)}</b></div>`).join("") || `<p class="text-xs text-slate-500">No withdrawals yet.</p>`;
-    };
+      `).join("") || `<p class="text-xs text-slate-500">No vendor orders yet.</p>`;
+
+      const df = document.getElementById("vendorHistoryDateFilter")?.value;
+      const hist = mine.filter((o) => !df || (toDate(o.createdAt)?.toISOString().slice(0, 10) === df));
+      const deliveredSales = hist.filter((o) => o.status === "DELIVERED").reduce((s, o) => s + Number(o.itemsSubtotal || o.totalAmount || 0), 0);
+      document.getElementById("vendorSalesSummary").textContent = `Completed Sales: ${fmtINR(deliveredSales)} • Orders: ${hist.length}`;
+      document.getElementById("vendorOrderHistoryList").innerHTML = hist.map((o) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${esc(o.orderCode || o.id)}</span><b>${esc(o.status)} • ${fmtINR(o.totalAmount)}</b></div>`).join("");
+      const vPay = state.payouts.filter((p) => p.entityType === "vendor" && p.entityId === v.id);
+      document.getElementById("vendorWithdrawalHistoryList").innerHTML = vPay.map((p) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${fmtINR(p.amount)} • UTR: ${esc(p.utr || "Pending")}</span><b>${esc(p.status)}</b></div>`).join("");
+    }
+
+    // RIDER PORTAL
+    window.setRiderMainTab = (t) => { document.querySelectorAll(".rider-tab").forEach((e) => e.classList.add("hidden")); document.getElementById(`rider-tab-${t}`)?.classList.remove("hidden"); };
+    window.toggleRiderOnlineStatus = async () => { const r = state.riders.find((x) => x.id === state.portalSession?.entityId); if (r) await updateDoc(doc(state.db, "riders", r.id), { online: r.online === false }); };
+    window.riderUpdateStage = async (orderId, status) => updateDoc(doc(state.db, "orders", orderId), { status });
     window.riderVerifyDeliver = async (orderId) => {
       const entered = (document.getElementById(`code_${orderId}`)?.value || "").trim();
       const o = state.orders.find((x) => x.id === orderId);
-      if (!o || !entered || entered !== String(o.deliveryVerificationCode || "")) return showToast("Code Mismatch", "Invalid delivery code.", true);
+      if (!o || !entered || entered !== String(o.deliveryVerificationCode || "")) return showToast("Mismatch", "Invalid verification code.", true);
       await updateDoc(doc(state.db, "orders", orderId), { status: "DELIVERED", deliveryCodeVerified: true, deliveredAt: serverTimestamp() });
-      showToast("Delivered", "Order verified and delivered.");
+      showToast("Delivered", "Order marked delivered.");
     };
     window.riderRequestWithdraw = async () => {
-      const rid = document.getElementById("riderSelect")?.value;
+      const r = state.riders.find((x) => x.id === state.portalSession?.entityId);
       const amt = Number(document.getElementById("riderWithdrawAmountInput").value || 0);
-      const r = state.riders.find((x) => x.id === rid);
-      if (!r || amt <= 0 || amt > Number(r.pendingBalance || 0) || !state.db) return showToast("Invalid", "Check balance.", true);
-      await addDoc(collection(state.db, "payouts"), { entityType: "rider", entityId: rid, entityName: r.name, amount: amt, status: "pending", createdAt: serverTimestamp() });
-      showToast("Requested", "Rider payout request sent.");
+      if (!r || amt <= 0 || amt > Number(r.pendingBalance || 0)) return showToast("Invalid", "Exceeds balance.", true);
+      await addDoc(collection(state.db, "payouts"), { entityType: "rider", entityId: r.id, entityName: r.name, amount: amt, status: "pending", createdAt: serverTimestamp() });
+      showToast("Requested", "Rider payout request saved.");
     };
 
-    window.handleAdminSignIn = async (e) => {
-      e.preventDefault();
-      document.getElementById("adminAuthError").textContent = "";
-      try {
-        await signInWithEmailAndPassword(state.auth, document.getElementById("adminAuthEmail").value.trim(), document.getElementById("adminAuthPassword").value);
-      } catch (err) {
-        document.getElementById("adminAuthError").textContent = err.message;
+    function renderDeliveryPortal() {
+      const r = state.riders.find((x) => x.id === state.portalSession?.entityId);
+      if (!r) return;
+      document.getElementById("riderHeading").textContent = `${r.name} (${r.zone || "Pattikonda"})`;
+      const online = r.online !== false;
+      document.getElementById("riderOnlineToggleBtn").textContent = online ? "Online" : "Offline";
+      const mine = state.orders.filter((o) => o.riderId === r.id);
+      document.getElementById("rDashTotalOrders").textContent = mine.length;
+      document.getElementById("rDashActiveOrders").textContent = mine.filter((o) => !["DELIVERED", "CANCELLED"].includes(o.status)).length;
+      document.getElementById("rDashDeliveredOrders").textContent = mine.filter((o) => o.status === "DELIVERED").length;
+      document.getElementById("rDashRejectedOrders").textContent = mine.filter((o) => o.status === "CANCELLED").length;
+      document.getElementById("rDashCodCashInHand").textContent = fmtINR(r.codCashInHand || 0);
+      document.getElementById("riderEarningsStat").textContent = fmtINR(r.totalEarned || 0);
+      document.getElementById("riderPaidByAdminStat").textContent = fmtINR(r.totalPaid || 0);
+      document.getElementById("riderWithdrawableBal").textContent = fmtINR(r.pendingBalance || 0);
+      document.getElementById("riderActiveTasksList").innerHTML = mine.filter((o) => !["DELIVERED", "CANCELLED"].includes(o.status)).map((o) => `
+        <div class="food-card p-3.5 text-xs space-y-2">
+          <div class="flex justify-between font-black"><span>${esc(o.orderCode || o.id)} • ${esc(o.vendorName)}</span><span class="badge-warn px-2 py-0.5 rounded-full">COD ${fmtINR(o.totalAmount)}</span></div>
+          <p class="text-slate-600">Customer: <b>${esc(o.customerName)}</b> (${esc(o.customerPhone)}) • ${esc(o.customerAddress)}</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="riderUpdateStage('${esc(o.id)}','PICKED_UP')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">Picked Up</button>
+            <button type="button" onclick="riderUpdateStage('${esc(o.id)}','OUT_FOR_DELIVERY')" class="px-2.5 py-1 rounded-lg bg-orange-600 text-white font-bold">Out for Delivery</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="code_${esc(o.id)}" placeholder="Enter customer code" class="px-2.5 py-1.5 border rounded-xl flex-1" />
+            <button type="button" onclick="riderVerifyDeliver('${esc(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Verify & Deliver</button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-500">No active assigned orders.</p>`;
+      const df = document.getElementById("riderDateFilter")?.value;
+      document.getElementById("riderOrdersList").innerHTML = mine.filter((o) => !df || (toDate(o.createdAt)?.toISOString().slice(0, 10) === df)).map((o) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${esc(o.orderCode || o.id)}</span><b>${esc(o.status)}</b></div>`).join("");
+      document.getElementById("riderWithdrawHistoryList").innerHTML = state.payouts.filter((p) => p.entityType === "rider" && p.entityId === r.id).map((p) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${fmtINR(p.amount)} • UTR: ${esc(p.utr || "Pending")}</span><b>${esc(p.status)}</b></div>`).join("");
+    }
+
+    // ADMIN PORTAL
+    window.setAdminPeriod = (p) => { state.adminPeriod = p; document.querySelectorAll(".adm-per-btn").forEach((b) => { const on = b.dataset.period === p; b.classList.toggle("bg-white", on); b.classList.toggle("text-orange-600", on); b.classList.toggle("text-white", !on); }); document.getElementById("adminCustomFilterRow").classList.toggle("hidden", p !== "CUSTOM"); renderAdminPortal(); };
+    window.openAdminSection = (sec) => { state.adminSection = sec; document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden")); document.getElementById(`admin-panel-${sec}`)?.classList.remove("hidden"); document.querySelectorAll(".admin-nav-btn").forEach((b) => b.classList.remove("bg-[#FF5200]", "text-white")); document.getElementById(`amenu-${sec}`)?.classList.add("bg-[#FF5200]", "text-white"); syncCredEntityDropdown(); renderAdminPortal(); };
+
+    function getAdminRange() {
+      const now = new Date();
+      const sod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+      const eod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      if (state.adminPeriod === "YESTERDAY") { const y = new Date(now); y.setDate(now.getDate() - 1); return [sod(y), eod(y)]; }
+      if (state.adminPeriod === "7_DAYS") { const s = new Date(now); s.setDate(now.getDate() - 6); return [sod(s), eod(now)]; }
+      if (state.adminPeriod === "THIS_MONTH") return [new Date(now.getFullYear(), now.getMonth(), 1), eod(now)];
+      if (state.adminPeriod === "CUSTOM") {
+        const s = document.getElementById("admCustomStartDate")?.value;
+        const e = document.getElementById("admCustomEndDate")?.value;
+        const m = document.getElementById("admCustomMonth")?.value;
+        if (s && e) return [sod(new Date(s)), eod(new Date(e))];
+        if (m) { const [y, mo] = m.split("-").map(Number); return [new Date(y, mo - 1, 1), new Date(y, mo, 0, 23, 59, 59, 999)]; }
       }
-    };
-    window.logoutAdminSession = async () => { if (state.auth) await signOut(state.auth); };
-    window.setAdminPeriod = (p) => {
-      state.adminPeriod = p;
-      document.querySelectorAll(".adm-per-btn").forEach((b) => {
-        const active = b.dataset.period === p;
-        b.classList.toggle("bg-white", active); b.classList.toggle("text-orange-600", active); b.classList.toggle("text-white", !active);
-      });
-      document.getElementById("adminCustomFilterRow").classList.toggle("hidden", p !== "CUSTOM");
-      renderAdminPortal();
-    };
-    window.openAdminSection = (sec) => {
-      state.adminSection = sec;
-      document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
-      document.getElementById(`admin-panel-${sec}`)?.classList.remove("hidden");
-      document.querySelectorAll(".admin-nav-btn").forEach((b) => b.classList.remove("bg-[#FF5200]", "text-white"));
-      document.getElementById(`amenu-${sec}`)?.classList.add("bg-[#FF5200]", "text-white");
-      renderAdminPortal();
-    };
+      return [sod(now), eod(now)];
+    }
 
-    window.saveApprovalWorkflow = async (e) => {
-      e.preventDefault();
-      const wf = { mode: document.getElementById("admApprovalMode").value, assignee: document.getElementById("admTeamAssignee").value.trim(), timeoutMins: Number(document.getElementById("admApprovalLimitMins").value || 10) };
-      await setDoc(doc(state.db, "config/workflow"), wf, { merge: true });
-      await writeAudit("WORKFLOW_UPDATED", "config/workflow", wf);
-      showToast("Saved", "Approval workflow updated.");
-    };
-    window.adminApproveOrder = async (orderId) => { await updateDoc(doc(state.db, "orders", orderId), { status: "APPROVED_FOR_VENDOR", approvedAt: serverTimestamp() }); await writeAudit("ORDER_APPROVED", "orders", { orderId }); };
-    window.adminCancelOrder = async (orderId) => {
-      const reason = prompt("Mandatory cancellation reason:");
-      if (!reason) return;
-      const actor = prompt("Actor (admin / vendor / customer / rider):", "admin") || "admin";
-      await updateDoc(doc(state.db, "orders", orderId), { status: "CANCELLED", cancellationActor: actor, cancelReason: reason, cancelledAt: serverTimestamp() });
-      await writeAudit("ORDER_CANCELLED", "orders", { orderId, actor, reason });
-    };
-    window.adminAssignRider = async (orderId, riderId) => { const r = state.riders.find((x) => x.id === riderId); await updateDoc(doc(state.db, "orders", orderId), { riderId, riderName: r?.name || "", status: "ASSIGNED" }); await writeAudit("RIDER_ASSIGNED", "orders", { orderId, riderId }); };
-    window.adminAddHotel = async (e) => {
-      e.preventDefault();
-      const payload = { name: document.getElementById("newHotelName").value.trim(), area: document.getElementById("newHotelArea").value.trim(), commissionPct: Number(document.getElementById("newHotelComm").value || 15), coverUrl: document.getElementById("newHotelCoverUrl").value.trim(), approved: true, isOpen: true, pendingBalance: 0, menu: [], createdAt: serverTimestamp() };
-      const ref = await addDoc(collection(state.db, "vendors"), payload);
-      await writeAudit("VENDOR_ADDED", `vendors/${ref.id}`, payload);
-      e.target.reset();
-    };
-    window.adminToggleVendor = async (id, field) => { const v = state.vendors.find((x) => x.id === id); if (v) { await updateDoc(doc(state.db, "vendors", id), { [field]: v[field] === false }); await writeAudit("VENDOR_TOGGLED", `vendors/${id}`, { field }); } };
+    function computeFinancials() {
+      const [start, end] = getAdminRange();
+      const inRange = (d) => d && d >= start && d <= end;
+      const orders = state.orders.filter((o) => inRange(toDate(o.createdAt)));
+      const settledList = state.payouts.filter((p) => p.status === "completed" && inRange(toDate(p.settledAt)));
+      let gmv = 0, pending = 0, delivered = 0, cancelled = 0, revenue = 0, vendorPay = 0, riderPay = 0, cod = 0, refunds = 0, discounts = 0;
+      const hours = {}, itemCounts = {}, cancelReasons = {};
+      for (const o of orders) {
+        const st = String(o.status || "").toUpperCase();
+        const total = Number(o.totalAmount || 0);
+        const sub = Number(o.itemsSubtotal ?? total);
+        const comm = Number(o.vendorCommission ?? (sub * Number(o.vendorCommissionPct ?? 15)) / 100);
+        discounts += Number(o.discount || 0);
+        const d = toDate(o.createdAt);
+        if (d) hours[d.getHours()] = (hours[d.getHours()] || 0) + 1;
+        for (const it of (o.items || [])) itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
+        if (st.includes("PENDING")) pending++;
+        else if (st === "DELIVERED") {
+          delivered++; gmv += total;
+          revenue += comm + Number(o.platformFee || 0) + Number(o.packagingFee || 0);
+          vendorPay += Math.max(0, sub - comm);
+          if (!o.riderSettled) riderPay += Number(o.riderFee || 0);
+          if ((o.paymentMethod || "COD") === "COD") cod += total;
+        } else if (st === "CANCELLED") {
+          cancelled++;
+          const r = `${o.cancellationActor || "admin"}: ${o.cancelReason || "unspecified"}`;
+          cancelReasons[r] = (cancelReasons[r] || 0) + 1;
+        }
+        if (o.refundStatus === "approved") refunds += Number(o.refundAmount || 0);
+      }
+      const settled = settledList.reduce((s, p) => s + Number(p.amount || 0), 0);
+      return { orders, gmv, pending, delivered, cancelled, revenue, vendorPay, riderPay, settled, profit: Math.max(0, revenue - discounts - refunds), cod, refunds, discounts, hours, itemCounts, cancelReasons };
+    }
+
+    function renderAdminPortal() {
+      const f = computeFinancials();
+      document.getElementById("admGmv").textContent = fmtINR(f.gmv);
+      document.getElementById("admPeriodPending").textContent = f.pending;
+      document.getElementById("admPeriodDelivered").textContent = f.delivered;
+      document.getElementById("admPeriodCancelled").textContent = f.cancelled;
+      document.getElementById("admTotalRevenue").textContent = fmtINR(f.revenue);
+      document.getElementById("admTotalVendorsPay").textContent = fmtINR(f.vendorPay);
+      document.getElementById("admTotalRidersPay").textContent = fmtINR(f.riderPay);
+      document.getElementById("admTotalSettledPay").textContent = fmtINR(f.settled);
+      document.getElementById("admRemainingProfit").textContent = fmtINR(f.profit);
+
+      const topItems = Object.entries(f.itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(", ") || "None";
+      const peakHour = Object.entries(f.hours).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
+      document.getElementById("adminAnalyticsSummary").innerHTML = `<p>COD Collected: <b>${fmtINR(f.cod)}</b> • Discounts: <b>${fmtINR(f.discounts)}</b> • Refunds: <b>${fmtINR(f.refunds)}</b></p><p>Top Items: <b>${esc(topItems)}</b> • Peak Hour: <b>${peakHour}:00</b></p>`;
+
+      const q = (document.getElementById("admOrderSearch")?.value || "").trim().toLowerCase();
+      const sf = document.getElementById("admOrderStatusFilter")?.value || "ALL";
+      const riderOpts = state.riders.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("");
+      const orderCards = f.orders.filter((o) => (sf === "ALL" || o.status === sf) && (!q || `${o.orderCode || o.id} ${o.customerPhone || ""} ${o.vendorName || ""}`.toLowerCase().includes(q))).map((o) => `
+        <div class="border border-orange-100 rounded-2xl p-3 text-xs space-y-2">
+          <div class="flex justify-between font-black"><span>${esc(o.orderCode || o.id)} • ${esc(o.vendorName || "")}</span><span class="text-orange-600">${esc(o.status)}</span></div>
+          <p class="text-slate-600">Total: <b>${fmtINR(o.totalAmount)}</b> • Verified: <b>${o.deliveryCodeVerified ? "Yes" : "No"}</b> • Rider: <b>${esc(o.riderName || "Unassigned")}</b></p>
+          <div class="flex flex-wrap gap-1.5">
+            ${o.status === "PENDING_ADMIN_APPROVAL" ? `<button type="button" onclick="adminSetOrderStatus('${esc(o.id)}','APPROVED_FOR_VENDOR')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>` : ""}
+            <button type="button" onclick="adminSetOrderStatus('${esc(o.id)}','ON_HOLD')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Hold</button>
+            <select onchange="adminAssignRider('${esc(o.id)}', this.value)" class="px-2 py-1 border rounded-lg"><option value="">Assign/Reassign Rider...</option>${riderOpts}</select>
+            <button type="button" onclick="adminCancelOrder('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Cancel</button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-500">No orders in range.</p>`;
+      document.getElementById("adminAllOrdersList").innerHTML = orderCards;
+      document.getElementById("adminRecentOrdersList").innerHTML = orderCards;
+
+      document.getElementById("adminVendorsList").innerHTML = state.vendors.map((v) => `<div class="border rounded-xl p-2.5 text-xs flex flex-wrap justify-between items-center gap-2"><span><b>${esc(v.name)}</b> • ${esc(v.area || "")} • ${v.commissionPct ?? 15}%</span><div class="flex gap-1.5"><button type="button" onclick="adminToggleField('vendors','${esc(v.id)}','approved')" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 font-bold">${v.approved === false ? "Approve" : "Suspend"}</button><button type="button" onclick="adminToggleField('vendors','${esc(v.id)}','isOpen')" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${v.isOpen === false ? "Open" : "Close"}</button></div></div>`).join("");
+      document.getElementById("adminRidersList").innerHTML = state.riders.map((r) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between items-center"><span><b>${esc(r.name)}</b> • ${esc(r.zone || "")} • COD: <b>${fmtINR(r.codCashInHand || 0)}</b></span><button type="button" onclick="adminToggleField('riders','${esc(r.id)}','active')" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${r.active === false ? "Activate" : "Suspend"}</button></div>`).join("");
+      document.getElementById("adminCredentialsList").innerHTML = state.credentials.map((c) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between items-center"><span><b>${esc(c.role.toUpperCase())}</b> • ${esc(c.loginId)} • ${c.active === false ? "Disabled" : "Active"}</span><button type="button" onclick="adminToggleCredential('${esc(c.id)}',${c.active !== false})" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${c.active === false ? "Enable" : "Disable"}</button></div>`).join("");
+      document.getElementById("adminVendorPayoutsList").innerHTML = state.vendors.map((v) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between items-center"><span><b>${esc(v.name)}</b> • Pending: <b>${fmtINR(v.pendingBalance || 0)}</b></span><button type="button" onclick="settleEntityAtomic('vendors','vendor','${esc(v.id)}',${Number(v.pendingBalance || 0)})" class="px-3 py-1 rounded-lg bg-[#0F172A] text-white font-bold">Settle (UTR)</button></div>`).join("");
+      document.getElementById("adminRiderPayoutsList").innerHTML = state.riders.map((r) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between items-center"><span><b>${esc(r.name)}</b> • Pending: <b>${fmtINR(r.pendingBalance || 0)}</b> • COD: <b>${fmtINR(r.codCashInHand || 0)}</b></span><button type="button" onclick="settleEntityAtomic('riders','rider','${esc(r.id)}',${Number(r.pendingBalance || 0)})" class="px-3 py-1 rounded-lg bg-[#0F172A] text-white font-bold">Settle (UTR)</button></div>`).join("");
+      document.getElementById("adminZonesList").innerHTML = state.zones.map((z) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span><b>${esc(z.name)}</b> (${esc(z.pincode || "")})</span><button type="button" onclick="adminToggleField('zones','${esc(z.id)}','active')" class="px-2 py-1 rounded-lg bg-slate-100 font-bold">${z.active === false ? "Enable" : "Disable"}</button></div>`).join("");
+      document.getElementById("adminPromosList").innerHTML = state.promos.map((p) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span><b>${esc(p.code)}</b> • ${esc(p.type)} ${p.value}</span><button type="button" onclick="adminToggleField('promos','${esc(p.id)}','active')" class="px-2 py-1 rounded-lg bg-slate-100 font-bold">${p.active === false ? "Enable" : "Disable"}</button></div>`).join("");
+      document.getElementById("adminCustomersList").innerHTML = state.customers.map((c) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span><b>${esc(c.name || c.id)}</b> • ${esc(c.phone || "")}</span><button type="button" onclick="adminToggleField('customers','${esc(c.id)}','banned')" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${c.banned ? "Unblock" : "Block"}</button></div>`).join("");
+      document.getElementById("adminComplaintsList").innerHTML = state.complaints.map((c) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>Order ${esc(c.orderId)}: ${esc(c.issue)}</span><b>${esc(c.status)}</b></div>`).join("");
+      document.getElementById("adminReviewsList").innerHTML = state.reviews.map((r) => `<div class="border rounded-xl p-2 text-xs flex justify-between"><span>${esc(r.vendorName || r.vendorId)} • ${r.rating}★ • ${esc(r.comment || "")}</span><button type="button" onclick="adminToggleField('reviews','${esc(r.id)}','hidden')" class="px-2 py-1 rounded-lg bg-orange-100 font-bold">${r.hidden ? "Show" : "Hide"}</button></div>`).join("");
+      document.getElementById("adminAuditLogsList").innerHTML = state.auditLogs.slice(0, 30).map((l) => `<div class="border-b py-1"><b>${esc(l.action)}</b> → ${esc(l.target)} <span class="text-slate-500">by ${esc(l.actorEmail || l.actorUid)}</span></div>`).join("");
+    }
+
+    window.adminSetOrderStatus = async (id, status) => { await updateDoc(doc(state.db, "orders", id), { status }); await writeAudit("ORDER_STATUS", `orders/${id}`, { status }); };
+    window.adminCancelOrder = async (id) => { const reason = prompt("Mandatory cancellation reason:"); if (!reason) return; await updateDoc(doc(state.db, "orders", id), { status: "CANCELLED", cancellationActor: "admin", cancelReason: reason, cancelledAt: serverTimestamp() }); await writeAudit("ORDER_CANCELLED", `orders/${id}`, { reason }); };
+    window.adminAssignRider = async (orderId, riderId) => { if (!riderId) return; const r = state.riders.find((x) => x.id === riderId); await updateDoc(doc(state.db, "orders", orderId), { riderId, riderName: r?.name || "", status: "ASSIGNED" }); await writeAudit("RIDER_ASSIGNED", `orders/${orderId}`, { riderId }); };
+    window.adminAddVendor = async (e) => { e.preventDefault(); const ref = await addDoc(collection(state.db, "vendors"), { name: document.getElementById("newVendorName").value.trim(), area: document.getElementById("newVendorArea").value.trim(), commissionPct: Number(document.getElementById("newVendorComm").value || 15), approved: true, isOpen: true, pendingBalance: 0, menu: [], createdAt: serverTimestamp() }); await writeAudit("VENDOR_ADDED", `vendors/${ref.id}`); e.target.reset(); };
+    window.adminAddRider = async (e) => { e.preventDefault(); const ref = await addDoc(collection(state.db, "riders"), { name: document.getElementById("newRiderName").value.trim(), phone: document.getElementById("newRiderPhone").value.trim(), zone: document.getElementById("newRiderZone").value.trim(), active: true, online: false, pendingBalance: 0, codCashInHand: 0, createdAt: serverTimestamp() }); await writeAudit("RIDER_ADDED", `riders/${ref.id}`); e.target.reset(); };
+    window.adminToggleField = async (col, id, field) => { const row = state[col]?.find((x) => x.id === id); if (!row) return; const next = row[field] === false ? true : !Boolean(row[field]); await updateDoc(doc(state.db, col, id), { [field]: next }); await writeAudit("FIELD_TOGGLED", `${col}/${id}`, { field, next }); };
+    window.adminAddZone = async (e) => { e.preventDefault(); await addDoc(collection(state.db, "zones"), { name: document.getElementById("newZoneName").value.trim(), pincode: document.getElementById("newZonePincode").value.trim(), active: true, createdAt: serverTimestamp() }); e.target.reset(); };
+    window.adminAddPromo = async (e) => { e.preventDefault(); await addDoc(collection(state.db, "promos"), { code: document.getElementById("promoCode").value.trim().toUpperCase(), type: document.getElementById("promoType").value, value: Number(document.getElementById("promoValue").value || 0), minOrder: Number(document.getElementById("promoMinOrder").value || 0), active: true, createdAt: serverTimestamp() }); e.target.reset(); };
+    window.saveChargesConfig = async (e) => { e.preventDefault(); const cfg = { baseFee: Number(document.getElementById("chgBaseFee").value || 0), perKm: Number(document.getElementById("chgPerKm").value || 0), freeThreshold: Number(document.getElementById("chgFreeThreshold").value || 499), platformFee: Number(document.getElementById("chgPlatformFee").value || 0), packagingFee: Number(document.getElementById("chgPackagingFee").value || 0), peakFee: Number(document.getElementById("chgPeakFee").value || 0), rainFee: Number(document.getElementById("chgRainFee").value || 0), minOrder: Number(document.getElementById("chgMinOrder").value || 0) }; await setDoc(doc(state.db, "config/charges"), cfg, { merge: true }); await writeAudit("CHARGES_UPDATED", "config/charges", cfg); showToast("Saved", "Charges updated for new orders."); };
+    window.saveBrandingConfig = async (e) => { e.preventDefault(); const br = { appName: document.getElementById("brAppName").value.trim() || "Just like food", supportPhone: document.getElementById("brSupportPhone").value.trim() || "+91 6302825369", bannerUrl: document.getElementById("brBannerUrl").value.trim(), bannerTitle: document.getElementById("brBannerTitle").value.trim(), announcement: document.getElementById("brAnnouncement").value.trim(), maintenanceMode: document.getElementById("brMaintenance").checked }; await setDoc(doc(state.db, "config/branding"), br, { merge: true }); await writeAudit("BRANDING_UPDATED", "config/branding", br); showToast("Published", "Branding synced."); };
     window.settleEntityAtomic = async (colName, entityType, entityId, maxBal) => {
-      const utr = prompt("Enter unique Transaction Ref / UTR:");
-      if (!utr || !utr.trim()) return showToast("Required", "UTR is mandatory.", true);
+      const utr = prompt("Mandatory UTR / Transaction Reference:");
+      if (!utr || !utr.trim()) return showToast("Required", "UTR is required.", true);
       const amt = Number(prompt(`Settlement amount (max ${maxBal}):`, maxBal) || 0);
-      if (amt <= 0 || amt > maxBal) return showToast("Invalid", "Amount exceeds balance.", true);
+      if (amt <= 0 || amt > maxBal) return showToast("Invalid", "Amount out of range.", true);
       const payoutId = `${entityType}_${entityId}_${Date.now()}`;
       await runTransaction(state.db, async (tx) => {
         const ref = doc(state.db, colName, entityId);
@@ -1009,84 +1202,14 @@
       await writeAudit("PAYOUT_SETTLED", `payouts/${payoutId}`, { entityType, entityId, amt, utr: utr.trim() });
       showToast("Settled", `UTR ${utr.trim()} recorded.`);
     };
-    window.adminAddRider = async (e) => { e.preventDefault(); const payload = { name: document.getElementById("newRiderName").value.trim(), phone: document.getElementById("newRiderPhone").value.trim(), zone: document.getElementById("newRiderZone").value.trim(), online: false, active: true, pendingBalance: 0, codCashInHand: 0, createdAt: serverTimestamp() }; const ref = await addDoc(collection(state.db, "riders"), payload); await writeAudit("RIDER_ADDED", `riders/${ref.id}`, payload); e.target.reset(); };
-    window.adminAddZone = async (e) => { e.preventDefault(); await addDoc(collection(state.db, "zones"), { name: document.getElementById("newZoneName").value.trim(), pincode: document.getElementById("newZonePincode").value.trim(), active: true, createdAt: serverTimestamp() }); e.target.reset(); };
-    window.saveChargesConfig = async (e) => { e.preventDefault(); const cfg = { baseFee: Number(document.getElementById("chgBaseFee").value || 0), perKm: Number(document.getElementById("chgPerKm").value || 0), freeThreshold: Number(document.getElementById("chgFreeThreshold").value || 499), platformFee: Number(document.getElementById("chgPlatformFee").value || 0), packagingFee: Number(document.getElementById("chgPackagingFee").value || 0), rainFee: Number(document.getElementById("chgRainFee").value || 0), minOrder: Number(document.getElementById("chgMinOrder").value || 0), gstEnabled: document.getElementById("chgGstEnabled").checked, gstPct: 5 }; await setDoc(doc(state.db, "config/charges"), cfg, { merge: true }); await writeAudit("CHARGES_UPDATED", "config/charges", cfg); showToast("Saved", "Charges updated."); };
-    window.saveBrandingConfig = async (e) => { e.preventDefault(); const br = { appName: document.getElementById("brAppName").value.trim() || "Just like food", logoUrl: document.getElementById("brLogoUrl").value.trim(), bannerUrl: document.getElementById("brBannerUrl").value.trim(), bannerTitle: document.getElementById("brBannerTitle").value.trim(), maintenanceMode: document.getElementById("brMaintenance").checked }; await setDoc(doc(state.db, "config/branding"), br, { merge: true }); await writeAudit("BRANDING_UPDATED", "config/branding", br); showToast("Published", "Branding synced."); };
-    window.adminAddPromo = async (e) => { e.preventDefault(); await addDoc(collection(state.db, "promos"), { code: document.getElementById("promoCode").value.trim().toUpperCase(), type: document.getElementById("promoType").value, value: Number(document.getElementById("promoValue").value || 0), active: true, createdAt: serverTimestamp() }); e.target.reset(); };
-    window.toggleCustomerBan = async (id, banned) => { await updateDoc(doc(state.db, "customers", id), { banned: !banned, codEligible: banned }); };
-    window.toggleReviewHidden = async (id, hidden) => { await updateDoc(doc(state.db, "reviews", id), { hidden: !hidden }); };
-    window.exportOrdersCsv = () => downloadCsv("jlf-orders.csv", computeMetrics().periodOrders);
+    window.exportOrdersCsv = () => downloadCsv("jlf-orders.csv", computeFinancials().orders);
     window.exportPayoutsCsv = () => downloadCsv("jlf-payouts.csv", state.payouts);
     function downloadCsv(filename, rows) {
       if (!rows.length) return showToast("Empty", "No rows to export.", true);
-      const safeRows = rows.map(({ deliveryVerificationCode, ...rest }) => rest);
-      const keys = Object.keys(safeRows[0]);
-      const csv = [keys.join(","), ...safeRows.map((r) => keys.map((k) => `"${String(r[k] ?? "").replaceAll('"', '""')}"`).join(","))].join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = filename;
-      a.click();
-    }
-
-    function renderAdminPortal() {
-      const m = computeMetrics();
-      document.getElementById("admPeriodActive").textContent = m.active;
-      document.getElementById("admPeriodPending").textContent = m.pending;
-      document.getElementById("admPeriodDelivered").textContent = m.delivered;
-      document.getElementById("admPeriodCancelled").textContent = m.cancelled;
-      document.getElementById("admTotalRevenue").textContent = fmtINR(m.revenue);
-      document.getElementById("admTotalVendorsPay").textContent = fmtINR(m.vendorPayable);
-      document.getElementById("admTotalRidersPay").textContent = fmtINR(m.riderPayable);
-      document.getElementById("admTotalSettledPay").textContent = fmtINR(m.settled);
-      document.getElementById("admRemainingProfit").textContent = fmtINR(m.profit);
-      document.getElementById("admTotalVendors").textContent = state.vendors.length;
-      document.getElementById("admTotalCustomers").textContent = state.customers.length;
-      document.getElementById("admTotalRiders").textContent = state.riders.length;
-      document.getElementById("admApprovalModeBadge").textContent = `Workflow: ${state.config.workflow?.mode || "ADMIN_FIRST"}`;
-
-      const slots = { tiffin: 0, lunch: 0, snacks: 0, dinner: 0 };
-      const codFails = {};
-      for (const o of state.orders) {
-        const d = toDate(o.createdAt);
-        if (d) { const h = d.getHours(); if (h < 11) slots.tiffin++; else if (h < 16) slots.lunch++; else if (h < 19) slots.snacks++; else slots.dinner++; }
-        if (String(o.status || "").toUpperCase().includes("CANCEL") && String(o.paymentMethod || "COD").toUpperCase() === "COD") {
-          const k = o.customerPhone || "unknown"; codFails[k] = (codFails[k] || 0) + 1;
-        }
-      }
-      const flagged = Object.entries(codFails).filter(([, c]) => c >= 2).map(([k, c]) => `${k} (${c})`).join(", ") || "None";
-      document.getElementById("adminDashboardStats").innerHTML = `<p>COD: <b>${fmtINR(m.codTotal)}</b> • Refunds: <b>${fmtINR(m.refunds)}</b></p><p>Cancels: Admin ${m.actors.admin} | Vendor ${m.actors.vendor} | Customer ${m.actors.customer} | Rider ${m.actors.rider}</p>`;
-      document.getElementById("adminHelperOutput").innerHTML = `<p>Peak: Tiffin ${slots.tiffin} • Lunch ${slots.lunch} • Snacks ${slots.snacks} • Dinner ${slots.dinner}</p><p>Repeat COD Cancels: <b>${escapeHtml(flagged)}</b></p><p>EN: "Hot Pattikonda tiffins & biryanis!" • TE: "పత్తికొండలో వేడి వేడి బిర్యానీ & టిఫిన్స్!"</p>`;
-
-      const q = (document.getElementById("admOrderSearch")?.value || "").trim().toLowerCase();
-      const stFilter = document.getElementById("admOrderStatusFilter")?.value || "ALL";
-      const riderOpts = state.riders.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join("");
-      const orderHtml = state.orders
-        .filter((o) => (stFilter === "ALL" || o.status === stFilter) && (!q || `${o.orderCode || o.id} ${o.customerPhone || ""} ${o.vendorName || ""}`.toLowerCase().includes(q)))
-        .slice(0, 40)
-        .map((o) => `
-          <div class="border border-orange-100 rounded-2xl p-3 text-xs space-y-2">
-            <div class="flex flex-wrap justify-between gap-2 font-black"><span>${escapeHtml(o.orderCode || o.id)} • ${escapeHtml(o.vendorName || "")}</span><span class="text-orange-600">${escapeHtml(o.status)}</span></div>
-            <p class="text-slate-600">Total: <b>${fmtINR(o.totalAmount)}</b> • Verified: <b>${o.deliveryCodeVerified ? "Yes" : "No"}</b></p>
-            <div class="flex flex-wrap gap-2">
-              ${o.status === "PENDING_ADMIN_APPROVAL" ? `<button type="button" onclick="adminApproveOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve to Vendor</button>` : ""}
-              <select onchange="adminAssignRider('${escapeHtml(o.id)}', this.value)" class="px-2 py-1 border rounded-lg"><option value="">Assign Rider...</option>${riderOpts}</select>
-              <button type="button" onclick="adminCancelOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Cancel</button>
-            </div>
-          </div>
-        `).join("") || `<p class="text-xs text-slate-500">No orders.</p>`;
-      document.getElementById("adminAllOrdersList").innerHTML = orderHtml;
-      document.getElementById("adminRecentOrdersList").innerHTML = orderHtml;
-
-      document.getElementById("adminHotelsList").innerHTML = state.vendors.map((v) => `<div class="border border-orange-100 rounded-2xl p-3 text-xs flex flex-wrap justify-between items-center gap-2"><div><b>${escapeHtml(v.name)}</b> • ${escapeHtml(v.area || "")} • Comm: <b>${v.commissionPct ?? 15}%</b> • Bal: <b>${fmtINR(v.pendingBalance || 0)}</b></div><div class="flex gap-1.5"><button type="button" onclick="adminToggleVendor('${escapeHtml(v.id)}','approved')" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 font-bold">${v.approved === false ? "Approve" : "Pause"}</button><button type="button" onclick="adminToggleVendor('${escapeHtml(v.id)}','isOpen')" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${v.isOpen === false ? "Open" : "Close"}</button></div></div>`).join("");
-      document.getElementById("adminVendorPayoutsList").innerHTML = state.vendors.map((v) => `<div class="border rounded-2xl p-3 text-xs flex justify-between items-center"><span><b>${escapeHtml(v.name)}</b> • Pending: <b>${fmtINR(v.pendingBalance || 0)}</b></span><button type="button" onclick="settleEntityAtomic('vendors','vendor','${escapeHtml(v.id)}',${Number(v.pendingBalance || 0)})" class="px-3 py-1.5 rounded-xl bg-[#0F172A] text-white font-bold">Settle (UTR)</button></div>`).join("");
-      document.getElementById("adminRidersList").innerHTML = state.riders.map((r) => `<div class="border rounded-2xl p-3 text-xs flex justify-between items-center"><span><b>${escapeHtml(r.name)}</b> • ${escapeHtml(r.zone || "")} • COD: <b>${fmtINR(r.codCashInHand || 0)}</b></span><span class="font-bold text-emerald-700">${r.active === false ? "Suspended" : "Active"}</span></div>`).join("");
-      document.getElementById("adminRiderPayoutsList").innerHTML = state.riders.map((r) => `<div class="border rounded-2xl p-3 text-xs flex justify-between items-center"><span><b>${escapeHtml(r.name)}</b> • Pending: <b>${fmtINR(r.pendingBalance || 0)}</b> • COD: <b>${fmtINR(r.codCashInHand || 0)}</b></span><button type="button" onclick="settleEntityAtomic('riders','rider','${escapeHtml(r.id)}',${Number(r.pendingBalance || 0)})" class="px-3 py-1.5 rounded-xl bg-[#0F172A] text-white font-bold">Settle (UTR)</button></div>`).join("");
-      document.getElementById("adminZonesList").innerHTML = state.zones.map((z) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between"><span><b>${escapeHtml(z.name)}</b> (${escapeHtml(z.pincode || "")})</span><span>${z.active ? "Active" : "Paused"}</span></div>`).join("");
-      document.getElementById("adminPromosList").innerHTML = state.promos.map((p) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between"><span><b>${escapeHtml(p.code)}</b> • ${escapeHtml(p.type)} ${p.value}</span><span>${p.active ? "Active" : "Paused"}</span></div>`).join("");
-      document.getElementById("adminCustomersList").innerHTML = state.customers.map((c) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between"><span>${escapeHtml(c.name || c.id)} • ${escapeHtml(c.phone || "")}</span><button type="button" onclick="toggleCustomerBan('${escapeHtml(c.id)}',${Boolean(c.banned)})" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white font-bold">${c.banned ? "Unban" : "Ban"}</button></div>`).join("");
-      document.getElementById("adminReviewsList").innerHTML = state.reviews.map((r) => `<div class="border rounded-xl p-2.5 text-xs flex justify-between"><span>${escapeHtml(r.vendorName || r.vendorId)} • ${r.rating} ★ • ${escapeHtml(r.comment || "")}</span><button type="button" onclick="toggleReviewHidden('${escapeHtml(r.id)}',${Boolean(r.hidden)})" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 font-bold">${r.hidden ? "Show" : "Hide"}</button></div>`).join("");
-      document.getElementById("adminAuditLogsList").innerHTML = state.auditLogs.slice(0, 30).map((l) => `<div class="border-b py-1.5"><b>${escapeHtml(l.action)}</b> → ${escapeHtml(l.target)} <span class="text-slate-500">by ${escapeHtml(l.actorEmail || l.actorUid)}</span></div>`).join("");
+      const safe = rows.map(({ deliveryVerificationCode, ...rest }) => rest);
+      const keys = Object.keys(safe[0]);
+      const csv = [keys.join(","), ...safe.map((r) => keys.map((k) => `"${String(r[k] ?? "").replaceAll('"', '""')}"`).join(","))].join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = filename; a.click();
     }
 
     function syncChargeInputs() {
@@ -1097,51 +1220,64 @@
       document.getElementById("chgFreeThreshold").value = c.freeThreshold ?? 499;
       document.getElementById("chgPlatformFee").value = c.platformFee ?? 5;
       document.getElementById("chgPackagingFee").value = c.packagingFee ?? 10;
+      document.getElementById("chgPeakFee").value = c.peakFee ?? 0;
       document.getElementById("chgRainFee").value = c.rainFee ?? 0;
       document.getElementById("chgMinOrder").value = c.minOrder ?? 99;
-      document.getElementById("chgGstEnabled").checked = Boolean(c.gstEnabled);
     }
 
     function startListeners() {
       state.unsubs.forEach((u) => u && u());
       state.unsubs = [];
       const db = state.db;
-      const sub = (col, key, lim = 120) =>
-        onSnapshot(query(collection(db, col), orderBy("createdAt", "desc"), limit(lim)), (snap) => {
-          state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderActivePortal();
-        });
-
       state.unsubs.push(
         onSnapshot(doc(db, "config/branding"), (s) => { if (s.exists()) { state.config.branding = { ...state.config.branding, ...s.data() }; applyBranding(); } }),
         onSnapshot(doc(db, "config/charges"), (s) => { if (s.exists()) { state.config.charges = { ...state.config.charges, ...s.data() }; syncChargeInputs(); } }),
-        onSnapshot(doc(db, "config/workflow"), (s) => { if (s.exists()) { state.config.workflow = { ...state.config.workflow, ...s.data() }; renderAdminPortal(); } }),
-        sub("vendors", "vendors", 80),
-        sub("riders", "riders", 80),
-        sub("orders", "orders", 150),
-        sub("customers", "customers", 100),
-        sub("zones", "zones", 50),
-        sub("promos", "promos", 50),
-        sub("payouts", "payouts", 100),
-        sub("reviews", "reviews", 100)
+        onSnapshot(query(collection(db, "vendors"), limit(80)), (s) => { state.vendors = s.docs.map((d) => ({ id: d.id, ...d.data() })); syncCredEntityDropdown(); renderActivePortal(); }),
+        onSnapshot(query(collection(db, "zones"), limit(50)), (s) => { state.zones = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderCustomerView(); }),
+        onSnapshot(query(collection(db, "promos"), limit(50)), (s) => { state.promos = s.docs.map((d) => ({ id: d.id, ...d.data() })); })
       );
-      if (state.isAdminAuthorized) state.unsubs.push(sub("auditLogs", "auditLogs", 60));
+
+      if (state.isAdmin) {
+        const sub = (col, key, lim = 120) => onSnapshot(query(collection(db, col), orderBy("createdAt", "desc"), limit(lim)), (s) => { state[key] = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); });
+        state.unsubs.push(sub("riders", "riders", 80), sub("orders", "orders", 150), sub("customers", "customers", 100), sub("payouts", "payouts", 100), sub("reviews", "reviews", 100), sub("complaints", "complaints", 100), sub("auditLogs", "auditLogs", 60));
+        state.unsubs.push(onSnapshot(collection(db, "portalCredentials"), (s) => { state.credentials = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); }));
+      } else if (portal === "vendor" && state.portalSession?.role === "vendor") {
+        const vid = state.portalSession.entityId;
+        state.unsubs.push(
+          onSnapshot(query(collection(db, "orders"), where("vendorId", "==", vid), limit(100)), (s) => { state.orders = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); }),
+          onSnapshot(query(collection(db, "payouts"), where("entityId", "==", vid), limit(50)), (s) => { state.payouts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); })
+        );
+      } else if (portal === "delivery" && state.portalSession?.role === "delivery") {
+        const rid = state.portalSession.entityId;
+        state.unsubs.push(
+          onSnapshot(query(collection(db, "riders"), limit(80)), (s) => { state.riders = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); }),
+          onSnapshot(query(collection(db, "orders"), where("riderId", "==", rid), limit(100)), (s) => { state.orders = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); }),
+          onSnapshot(query(collection(db, "payouts"), where("entityId", "==", rid), limit(50)), (s) => { state.payouts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderActivePortal(); })
+        );
+      } else if (portal === "customer") {
+        state.unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(50)), (s) => { state.orders = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderCustomerOrders(); }));
+      }
     }
 
     function renderActivePortal() {
-      ["view-customer", "view-restaurant", "view-delivery", "view-admin", "adminAuthGate", "portalLogoutBtn"].forEach((id) => document.getElementById(id).classList.add("hidden"));
-      if (state.portal === "admin") {
+      ["view-customer", "view-restaurant", "view-delivery", "view-admin", "adminAuthGate", "vendorAuthGate", "riderAuthGate", "portalLogoutBtn"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      if (portal === "admin") {
         document.getElementById("portalRoleBadge").textContent = "ADMIN";
-        if (!state.isAdminAuthorized) return document.getElementById("adminAuthGate").classList.remove("hidden");
+        if (!state.isAdmin) return document.getElementById("adminAuthGate").classList.remove("hidden");
         document.getElementById("portalLogoutBtn").classList.remove("hidden");
         document.getElementById("view-admin").classList.remove("hidden");
+        document.getElementById("adminUserLabel").textContent = state.adminUser?.email || "Super Admin";
         renderAdminPortal();
-      } else if (state.portal === "vendor") {
+      } else if (portal === "vendor") {
         document.getElementById("portalRoleBadge").textContent = "VENDOR";
+        if (state.portalSession?.role !== "vendor") return document.getElementById("vendorAuthGate").classList.remove("hidden");
+        document.getElementById("portalLogoutBtn").classList.remove("hidden");
         document.getElementById("view-restaurant").classList.remove("hidden");
         renderRestaurantPortal();
-      } else if (state.portal === "delivery") {
+      } else if (portal === "delivery") {
         document.getElementById("portalRoleBadge").textContent = "RIDER";
+        if (state.portalSession?.role !== "delivery") return document.getElementById("riderAuthGate").classList.remove("hidden");
+        document.getElementById("portalLogoutBtn").classList.remove("hidden");
         document.getElementById("view-delivery").classList.remove("hidden");
         renderDeliveryPortal();
       } else {
@@ -1151,43 +1287,30 @@
       }
     }
 
-    async function boot() {
-      document.getElementById("headerProfileLabel").textContent = state.profile.name || "My Account";
-      populateVendorCategoryDropdown();
-      renderVendorCatalogGrid();
-      applyBranding();
-      syncChargeInputs();
+    document.getElementById("headerProfileLabel").textContent = state.profile.name || "My Account";
+    populateVendorCategoryDropdown();
+    renderVendorCatalogGrid();
+    applyBranding();
+    syncChargeInputs();
 
-      const cfg = window.__JUST_LIKE_FOOD_FIREBASE_CONFIG__;
-      if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        if (state.portal === "admin") {
-          document.getElementById("adminAuthNotice").textContent = "Paste your Firebase Web config into window.__JUST_LIKE_FOOD_FIREBASE_CONFIG__ before signing in.";
+    const cfg = window.__JUST_LIKE_FOOD_FIREBASE_CONFIG__;
+    const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+    state.auth = getAuth(app);
+    state.db = getFirestore(app);
+
+    onAuthStateChanged(state.auth, async (user) => {
+      state.adminUser = user;
+      state.isAdmin = false;
+      if (user) {
+        const snap = await getDoc(doc(state.db, "admins", user.uid));
+        state.isAdmin = snap.exists();
+        if (portal === "admin" && !state.isAdmin) {
+          document.getElementById("adminAuthError").textContent = `Access denied: UID ${user.uid} is not in admins/{uid}.`;
         }
-        renderActivePortal();
-        return;
       }
-
-      const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-      state.auth = getAuth(app);
-      state.db = getFirestore(app);
-
-      onAuthStateChanged(state.auth, async (user) => {
-        state.authUser = user;
-        state.isAdminAuthorized = false;
-        if (user) {
-          const token = await user.getIdTokenResult();
-          const adminDoc = await getDoc(doc(state.db, "admins", user.uid));
-          state.isAdminAuthorized = Boolean(token.claims.admin || adminDoc.exists());
-          if (state.portal === "admin" && !state.isAdminAuthorized) {
-            document.getElementById("adminAuthError").textContent = "Access denied: UID not in admins allowlist.";
-          }
-        }
-        startListeners();
-        renderActivePortal();
-      });
-    }
-
-    boot();
+      startListeners();
+      renderActivePortal();
+    });
   </script>
 </body>
 </html>
